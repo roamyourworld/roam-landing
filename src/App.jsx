@@ -1,18 +1,40 @@
-import React, { useMemo, useState } from "react";
+import { supabase } from "./supabaseClient";
+import React, { useState } from "react";
 import { motion } from "framer-motion";
+import InteractiveGlobe from "./InteractiveGlobe.jsx";
 
-// NOTE: Local /mnt paths won't resolve in browser builds. Replace with a hosted URL (e.g., /public/roam.png or CDN)
 const ROAM_ICON_SRC = "/roam.png";
+const SUPPORT_EMAIL = "hello@roamyourworld.io";
+
+function navigateTo(path) {
+  window.history.pushState({}, "", path);
+  window.dispatchEvent(new PopStateEvent("popstate"));
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function usePathname() {
+  const [pathname, setPathname] = useState(window.location.pathname);
+
+  React.useEffect(() => {
+    const handlePop = () => setPathname(window.location.pathname);
+    window.addEventListener("popstate", handlePop);
+    return () => window.removeEventListener("popstate", handlePop);
+  }, []);
+
+  return pathname;
+}
 
 function RoamLogo({ size = "h-10 w-10", rounded = "rounded-2xl" }) {
   const [failed, setFailed] = useState(false);
+
   if (!ROAM_ICON_SRC || failed) {
     return (
-      <div className={`${size} ${rounded} flex items-center justify-center bg-slate-950 text-white ring-1 ring-slate-200/70`}>
+      <div className={`${size} ${rounded} flex items-center justify-center bg-[#0D1B2A] text-white ring-1 ring-slate-200/70`}>
         <Icon name="globe" className="h-5 w-5" />
       </div>
     );
   }
+
   return (
     <img
       src={ROAM_ICON_SRC}
@@ -36,42 +58,11 @@ function Icon({ name, className = "h-5 w-5" }) {
   };
 
   const icons = {
-    plane: (
-      <svg {...common}>
-        <path d="M17.8 19.2 16 11l3.5-3.5c1.3-1.3 1.7-3 .8-3.8s-2.5-.5-3.8.8L13 8 4.8 6.2 3.5 7.5l6.6 3.2-3.8 3.8-3.1-.5-1 1 4.6 2.2L9 21.8l1-1-.5-3.1 3.8-3.8 3.2 6.6 1.3-1.3Z" />
-      </svg>
-    ),
-    pin: (
-      <svg {...common}>
-        <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
-        <circle cx="12" cy="10" r="3" />
-      </svg>
-    ),
-    compass: (
-      <svg {...common}>
-        <circle cx="12" cy="12" r="10" />
-        <path d="m16.2 7.8-2.1 6.3-6.3 2.1 2.1-6.3 6.3-2.1Z" />
-      </svg>
-    ),
-    users: (
-      <svg {...common}>
-        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-        <circle cx="9" cy="7" r="4" />
-        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-      </svg>
-    ),
     globe: (
       <svg {...common}>
         <circle cx="12" cy="12" r="10" />
         <path d="M2 12h20" />
         <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z" />
-      </svg>
-    ),
-    sparkles: (
-      <svg {...common}>
-        <path d="M9.9 4.2 8.7 8.1 4.8 9.3l3.9 1.2 1.2 3.9 1.2-3.9 3.9-1.2-3.9-1.2-1.2-3.9Z" />
-        <path d="M18.5 13.5 17.8 16l-2.5.7 2.5.8.7 2.5.8-2.5 2.5-.8-2.5-.7-.8-2.5Z" />
       </svg>
     ),
     arrow: (
@@ -86,358 +77,515 @@ function Icon({ name, className = "h-5 w-5" }) {
         <path d="m9 12 2 2 4-4" />
       </svg>
     ),
+    mail: (
+      <svg {...common}>
+        <rect width="20" height="16" x="2" y="4" rx="2" />
+        <path d="m22 7-10 6L2 7" />
+      </svg>
+    ),
+    map: (
+      <svg {...common}>
+        <path d="M9 18l-6 3V6l6-3 6 3 6-3v15l-6 3-6-3Z" />
+        <path d="M9 3v15" />
+        <path d="M15 6v15" />
+      </svg>
+    ),
+    users: (
+      <svg {...common}>
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+      </svg>
+    ),
+    spark: (
+      <svg {...common}>
+        <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" />
+        <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z" />
+      </svg>
+    ),
   };
 
   return icons[name] || icons.globe;
 }
 
-const routes = [
-  { from: "London", to: "Tokyo", label: "London → Tokyo", top: "34%", left: "36%", width: "34%", rotate: -12, delay: 0.1 },
-  { from: "New York", to: "Paris", label: "New York → Paris", top: "42%", left: "18%", width: "30%", rotate: -18, delay: 0.8 },
-  { from: "Sydney", to: "Bali", label: "Sydney → Bali", top: "67%", left: "67%", width: "18%", rotate: -36, delay: 1.4 },
-  { from: "Cape Town", to: "Dubai", label: "Cape Town → Dubai", top: "62%", left: "43%", width: "26%", rotate: -42, delay: 2.1 },
-];
-
-const pins = [
-  { city: "London", top: "36%", left: "38%", stat: "42 trips" },
-  { city: "Tokyo", top: "39%", left: "73%", stat: "19 posts" },
-  { city: "New York", top: "43%", left: "23%", stat: "31 travellers" },
-  { city: "Paris", top: "40%", left: "46%", stat: "27 stories" },
-  { city: "Bali", top: "62%", left: "70%", stat: "14 check-ins" },
-  { city: "Cape Town", top: "69%", left: "48%", stat: "8 routes" },
-];
-
-const features = [
-  {
-    icon: "plane",
-    title: "Track every journey",
-    body: "Flights, cities, walks and trips become clean activity cards you can share.",
-  },
-  {
-    icon: "globe",
-    title: "Build your travel identity",
-    body: "Your profile becomes a living map of where you have been and what you have done.",
-  },
-  {
-    icon: "compass",
-    title: "Discover what is nearby",
-    body: "Find places, routes and people around you when you arrive somewhere new.",
-  },
-  {
-    icon: "users",
-    title: "Travel socially",
-    body: "Follow friends, compare journeys and see the world through people you trust.",
-  },
-];
-
-const activityCards = [
-  {
-    name: "Maya",
-    avatar: "M",
-    title: "London → Tokyo",
-    meta: "11h 50m flight · 5,956 miles",
-    detail: "First night in Shibuya. Ramen, neon and zero sleep.",
-    badge: "Flight",
-  },
-  {
-    name: "Theo",
-    avatar: "T",
-    title: "Lisbon coffee walk",
-    meta: "4.8 km · Alfama",
-    detail: "Found a tiny pastelaria tucked behind the viewpoint.",
-    badge: "City walk",
-  },
-  {
-    name: "Ari",
-    avatar: "A",
-    title: "Bali sunrise route",
-    meta: "Ubud · 06:12 local time",
-    detail: "Rice terraces before breakfast. Worth the early alarm.",
-    badge: "Discover",
-  },
-];
-
-function assertLandingData() {
-  const requiredRoutes = routes.length >= 4;
-  const requiredPins = pins.length >= 6;
-  const requiredFeatures = features.length === 4;
-  const requiredCards = activityCards.length === 3;
-    if (!requiredRoutes || !requiredPins || !requiredFeatures || !requiredCards) {
-    throw new Error("Landing page test data is incomplete.");
-  }
-}
-
-assertLandingData();
-
-function WaitlistForm({ compact = false }) {
+function WaitlistForm() {
   const [email, setEmail] = useState("");
+  const [company, setCompany] = useState("");
   const [joined, setJoined] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
-    if (!email.trim()) return;
-    setJoined(true);
-  }
 
-  if (joined) {
-    return (
-      <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="flex items-center gap-2 rounded-2xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm font-medium text-teal-800"
-      >
-        <Icon name="check" className="h-4 w-4" />
-        You are on the waitlist.
-      </motion.div>
-    );
+    if (company) return;
+
+    const cleanedEmail = email.trim().toLowerCase();
+    if (!cleanedEmail) {
+      setMessage("Enter an email.");
+      return;
+    }
+
+    setLoading(true);
+    setMessage("");
+
+    const { error } = await supabase.from("waitlist").insert({ email: cleanedEmail });
+
+    setLoading(false);
+
+    if (error) {
+      if (import.meta.env.DEV) {
+        console.error(error);
+      }
+
+      if (
+        error.code === "23505" ||
+        error.message?.toLowerCase().includes("duplicate")
+      ) {
+        setJoined(true);
+        setMessage("Already on the waitlist.");
+        return;
+      }
+
+      setMessage("Unable to join waitlist right now.");
+      return;
+    }
+
+    setJoined(true);
+    setMessage("You’re on the waitlist.");
   }
 
   return (
-    <form onSubmit={handleSubmit} className={`flex ${compact ? "flex-col sm:flex-row" : "flex-col sm:flex-row"} gap-3`}>
+    <form onSubmit={handleSubmit} className="flex flex-col gap-3 sm:flex-row">
       <input
-        type="email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        placeholder="Enter your email"
-        className="h-13 min-w-0 flex-1 rounded-2xl border border-slate-200 bg-white/90 px-5 text-base text-slate-900 shadow-sm outline-none transition focus:border-cyan-400 focus:ring-4 focus:ring-cyan-100"
+        type="text"
+        name="company"
+        value={company}
+        onChange={(e) => setCompany(e.target.value)}
+        className="absolute left-[-9999px]"
+        tabIndex="-1"
+        autoComplete="off"
       />
+
+      <div className="flex-1">
+        <input
+          type="email"
+          required
+          autoComplete="email"
+          value={email}
+          onChange={(e) => {
+            setEmail(e.target.value);
+            setMessage("");
+          }}
+          placeholder="Enter your email"
+          className="h-13 w-full min-w-0 rounded-2xl border border-slate-200 bg-white/95 px-5 text-base text-[#0D1B2A] shadow-sm outline-none transition focus:border-[#14B8A6] focus:ring-4 focus:ring-[#14B8A6]/15"
+        />
+
+        {message && (
+          <p className={`mt-2 text-sm ${joined ? "text-[#14B8A6]" : "text-[#FF6B6B]"}`}>
+            {message}
+          </p>
+        )}
+      </div>
+
       <button
         type="submit"
-        className="group inline-flex h-13 items-center justify-center gap-2 rounded-2xl bg-slate-950 px-6 text-base font-semibold text-white shadow-lg shadow-slate-900/15 transition hover:-translate-y-0.5 hover:bg-blue-700"
+        disabled={loading}
+        className="group flex h-11 items-center justify-center gap-2 rounded-xl bg-[#FF6B6B] px-4 text-sm font-semibold text-white shadow-[0_6px_18px_rgba(255,107,107,0.16)] transition-all duration-300 hover:bg-[#ff5e5e] hover:shadow-[0_10px_24px_rgba(255,107,107,0.22)] disabled:cursor-not-allowed disabled:opacity-60"
       >
-        Join waitlist
-        <Icon name="arrow" className="h-4 w-4 transition group-hover:translate-x-0.5" />
+        {loading ? "Joining..." : joined ? "Joined" : "Join waitlist"}
+        <Icon name="arrow" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
       </button>
     </form>
   );
 }
 
-function GlobeVisual() {
-  const gridLines = useMemo(() => Array.from({ length: 9 }), []);
+function Shell({ children, darkFooter = true }) {
+  return (
+    <main className="relative min-h-screen w-full overflow-hidden bg-[#F5F5F5] text-[#0D1B2A]">
+      <div className="pointer-events-none absolute inset-0">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_16%_28%,rgba(255,107,107,0.16),transparent_31%),radial-gradient(circle_at_72%_40%,rgba(20,184,166,0.24),transparent_38%),radial-gradient(circle_at_86%_72%,rgba(255,159,69,0.12),transparent_35%),linear-gradient(90deg,#F5F5F5_0%,#FFFFFF_40%,rgba(245,245,245,0.72)_64%,#FFFFFF_100%)]" />
+        <div className="absolute bottom-[-14%] right-[-10%] h-[38%] w-[78%] rounded-t-[100%] bg-gradient-to-t from-[#0D1B2A]/10 via-[#14B8A6]/5 to-transparent blur-sm" />
+      </div>
+
+      <div className="relative z-10 flex min-h-screen flex-col">
+        <Nav />
+        {children}
+        <Footer dark={darkFooter} />
+      </div>
+    </main>
+  );
+}
+
+function Nav() {
+  return (
+    <nav className="flex items-center justify-between px-6 py-4 sm:px-8 lg:px-16">
+      <button onClick={() => navigateTo("/")} className="flex items-center gap-3">
+        <RoamLogo />
+        <span className="text-xl font-black tracking-tight text-[#0D1B2A]">Roam</span>
+      </button>
+
+      <div className="hidden items-center gap-5 text-sm font-semibold text-slate-600 sm:flex">
+        <button onClick={() => navigateTo("/privacy")} className="transition hover:text-[#0D1B2A]">Privacy</button>
+        <button onClick={() => navigateTo("/terms")} className="transition hover:text-[#0D1B2A]">Terms</button>
+        <button onClick={() => navigateTo("/support")} className="transition hover:text-[#0D1B2A]">Support</button>
+      </div>
+
+      <button
+        type="button"
+        onClick={() => navigateTo("/waitlist")}
+        className="rounded-2xl border border-[#0D1B2A]/10 bg-white/70 px-4 py-2 text-sm font-semibold text-[#0D1B2A] shadow-sm backdrop-blur transition hover:border-[#3B82F6]/30 hover:text-[#3B82F6]"
+      >
+        Join waitlist
+      </button>
+    </nav>
+  );
+}
+
+function Footer({ dark = true }) {
+  const className = dark
+    ? "bg-[#0D1B2A]/95 text-white/60"
+    : "border-t border-slate-200/70 bg-white/45 text-slate-500 backdrop-blur";
 
   return (
-    <div className="relative mx-auto aspect-square w-full max-w-[560px] overflow-hidden rounded-full border border-white/50 bg-gradient-to-br from-blue-600 via-cyan-500 to-teal-400 p-2 shadow-2xl shadow-blue-900/25">
-      <motion.div
-        animate={{ rotate: 360 }}
-        transition={{ duration: 60, repeat: Infinity, ease: "linear" }}
-        className="absolute inset-6 rounded-full border border-white/25 bg-[radial-gradient(circle_at_30%_25%,rgba(255,255,255,0.92),rgba(255,255,255,0.08)_28%,rgba(15,23,42,0.06)_48%,rgba(15,23,42,0.25)_100%)]"
-      />
-
-      <div className="absolute inset-8 overflow-hidden rounded-full">
-        {gridLines.map((_, i) => (
-          <div
-            key={`lat-${i}`}
-            className="absolute left-0 right-0 border-t border-white/18"
-            style={{ top: `${12 + i * 9}%` }}
-          />
-        ))}
-        {gridLines.map((_, i) => (
-          <div
-            key={`lon-${i}`}
-            className="absolute bottom-0 top-0 border-l border-white/14"
-            style={{ left: `${12 + i * 9}%`, transform: `skewX(${i % 2 ? -8 : 8}deg)` }}
-          />
-        ))}
-
-        <div className="absolute left-[18%] top-[30%] h-[28%] w-[20%] rounded-full bg-white/20 blur-sm" />
-        <div className="absolute left-[43%] top-[35%] h-[22%] w-[17%] rounded-full bg-white/18 blur-sm" />
-        <div className="absolute left-[62%] top-[52%] h-[18%] w-[24%] rounded-full bg-white/16 blur-sm" />
-        <div className="absolute left-[37%] top-[60%] h-[20%] w-[16%] rounded-full bg-white/14 blur-sm" />
-
-        {routes.map((route) => (
-          <div
-            key={route.label}
-            className="absolute h-px origin-left bg-gradient-to-r from-white/0 via-white/90 to-white/0"
-            style={{ top: route.top, left: route.left, width: route.width, transform: `rotate(${route.rotate}deg)` }}
-            title={route.label}
-          >
-            <motion.span
-              animate={{ x: [0, 90, 0], opacity: [0, 1, 0] }}
-              transition={{ duration: 3.6, repeat: Infinity, delay: route.delay }}
-              className="absolute -top-1 left-0 h-2 w-2 rounded-full bg-white shadow-lg shadow-white/70"
-            />
-          </div>
-        ))}
-
-        {pins.map((pin, index) => (
-          <motion.div
-            key={pin.city}
-            initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ delay: 0.2 + index * 0.08 }}
-            className="group absolute"
-            style={{ top: pin.top, left: pin.left }}
-          >
-            <span className="absolute -left-2 -top-2 h-4 w-4 animate-ping rounded-full bg-white/50" />
-            <span className="relative block h-3 w-3 rounded-full border border-white bg-white shadow-lg" />
-            <div className="pointer-events-none absolute left-4 top-1 hidden min-w-32 rounded-2xl bg-slate-950/90 px-3 py-2 text-xs text-white shadow-xl backdrop-blur group-hover:block">
-              <div className="font-semibold">{pin.city}</div>
-              <div className="text-white/70">{pin.stat}</div>
-            </div>
-          </motion.div>
-        ))}
-      </div>
-
-      <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-slate-950/30 via-transparent to-white/20" />
-      <div className="absolute bottom-8 left-1/2 w-[70%] -translate-x-1/2 rounded-3xl border border-white/25 bg-white/15 p-4 text-white shadow-xl backdrop-blur-md">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-[0.25em] text-white/70">Live route</p>
-            <p className="mt-1 text-lg font-semibold">London → Tokyo</p>
-          </div>
-          <div className="rounded-2xl bg-white/20 px-3 py-2 text-sm font-semibold">5,956 mi</div>
+    <footer className={`${className} px-6 py-5 text-xs sm:px-8 lg:px-16`}>
+      <div className="mx-auto flex max-w-7xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-2">
+          <span className={dark ? "font-semibold text-white" : "font-semibold text-[#0D1B2A]"}>Roam</span>
+          <span>© 2026</span>
+          <span>Built for travellers.</span>
+        </div>
+        <div className="flex flex-wrap items-center gap-4">
+          <button onClick={() => navigateTo("/privacy")} className="hover:underline">Privacy</button>
+          <button onClick={() => navigateTo("/terms")} className="hover:underline">Terms</button>
+          <button onClick={() => navigateTo("/support")} className="hover:underline">Support</button>
+          <a href={`mailto:${SUPPORT_EMAIL}`} className="hover:underline">{SUPPORT_EMAIL}</a>
         </div>
       </div>
+    </footer>
+  );
+}
+
+function HomePage() {
+  return (
+    <Shell>
+      <section className="grid flex-1 grid-cols-1 items-center gap-6 px-6 pb-14 pt-4 sm:px-8 lg:grid-cols-[0.95fr_1.05fr] lg:px-16 lg:pb-16 lg:pt-10">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55 }}
+          className="relative z-20 max-w-2xl"
+        >
+          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#14B8A6]/20 bg-white/65 px-4 py-2 text-sm font-semibold text-[#0D1B2A] shadow-sm backdrop-blur">
+            <RoamLogo size="h-5 w-5" rounded="rounded-lg" />
+            Private beta opening soon
+          </div>
+
+          <h1 className="text-5xl font-black leading-[0.92] tracking-[-0.035em] text-[#0D1B2A] sm:text-6xl lg:text-7xl">
+            Your social home
+            <br />
+            for every journey.
+          </h1>
+
+          <p className="mt-6 max-w-xl text-lg leading-8 text-slate-600">
+            Capture trips, build your travel identity, and discover the world through people who’ve actually been there.
+          </p>
+
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <button
+              onClick={() => navigateTo("/waitlist")}
+              className="group inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#FF6B6B] px-5 text-sm font-bold text-white shadow-[0_10px_28px_rgba(255,107,107,0.22)] transition hover:bg-[#ff5e5e]"
+            >
+              Join the waitlist
+              <Icon name="arrow" className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </button>
+            <button
+              onClick={() => navigateTo("/support")}
+              className="inline-flex h-12 items-center justify-center rounded-2xl border border-[#0D1B2A]/10 bg-white/70 px-5 text-sm font-bold text-[#0D1B2A] shadow-sm backdrop-blur transition hover:border-[#14B8A6]/30"
+            >
+              Contact support
+            </button>
+          </div>
+
+          <div className="mt-8 grid max-w-xl gap-3 sm:grid-cols-3">
+            <FeaturePill icon="map" title="Map memories" />
+            <FeaturePill icon="users" title="Social travel" />
+            <FeaturePill icon="spark" title="Real discovery" />
+          </div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, scale: 0.96 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.7, delay: 0.08 }}
+          className="relative flex items-center justify-center"
+        >
+          <div className="absolute h-[460px] w-[460px] rounded-full bg-[#14B8A6]/15 blur-3xl sm:h-[520px] sm:w-[520px]" />
+          <div className="absolute h-[360px] w-[360px] rounded-full bg-[#FF6B6B]/10 blur-2xl sm:h-[430px] sm:w-[430px]" />
+          <div className="relative z-10 scale-75 transition duration-500 hover:scale-[0.78] sm:scale-90 sm:hover:scale-[0.93] lg:scale-105 lg:hover:scale-[1.08]">
+            <InteractiveGlobe />
+          </div>
+        </motion.div>
+      </section>
+    </Shell>
+  );
+}
+
+function FeaturePill({ icon, title }) {
+  return (
+    <div className="flex items-center gap-2 rounded-2xl border border-white/80 bg-white/65 px-3 py-3 text-sm font-bold text-[#0D1B2A] shadow-sm backdrop-blur">
+      <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#14B8A6]/10 text-[#0F766E]">
+        <Icon name={icon} className="h-4 w-4" />
+      </span>
+      {title}
     </div>
   );
 }
 
-export default function RoamLandingPage() {
+function WaitlistPage() {
   return (
-    <main className="min-h-screen w-full bg-slate-50 text-slate-950">
-      <section className="relative w-full overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_10%,rgba(14,165,233,0.20),transparent_30%),radial-gradient(circle_at_85%_20%,rgba(20,184,166,0.18),transparent_32%),linear-gradient(180deg,#ffffff,#f8fafc)]" />
-        <div className="relative mx-auto max-w-7xl px-6 pb-20 pt-6 lg:px-8 lg:pb-28">
-          <nav className="flex items-center justify-between rounded-3xl border border-white/70 bg-white/70 px-5 py-4 shadow-sm backdrop-blur">
-            <div className="flex items-center gap-3">
-              <RoamLogo />
-              <span className="text-xl font-bold tracking-tight">Roam</span>
-            </div>
-            <a href="#waitlist" className="rounded-2xl bg-white px-4 py-2 text-sm font-semibold text-slate-800 shadow-sm ring-1 ring-slate-200 transition hover:bg-slate-950 hover:text-white">
-              Join waitlist
-            </a>
-          </nav>
-
-          <div className="grid items-center gap-12 pt-16 lg:grid-cols-[1fr_0.95fr] lg:pt-24">
-            <div>
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="mb-6 inline-flex items-center gap-2 rounded-full border border-cyan-200 bg-cyan-50 px-4 py-2 text-sm font-semibold text-cyan-800"
-              >
-                <RoamLogo size="h-5 w-5" rounded="rounded-lg" />
-                Private beta opening soon
-              </motion.div>
-              <motion.h1
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.08 }}
-                className="max-w-4xl text-5xl font-black tracking-tight text-slate-950 sm:text-6xl lg:text-7xl"
-              >
-                Track your journeys. Discover what’s next.
-              </motion.h1>
-              <motion.p
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.16 }}
-                className="mt-6 max-w-2xl text-lg leading-8 text-slate-600 sm:text-xl"
-              >
-                Roam is the social travel app for logging trips, sharing routes, building your travel identity and finding what is happening around you.
-              </motion.p>
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.24 }}
-                className="mt-8 max-w-xl"
-              >
-                <WaitlistForm />
-                <p className="mt-4 text-sm text-slate-500">Early access · Reserved usernames · Founding traveller badge</p>
-              </motion.div>
-            </div>
-
-            <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.18, duration: 0.7 }}>
-              <GlobeVisual />
-            </motion.div>
+    <Shell>
+      <section className="flex flex-1 items-center px-6 py-16 sm:px-8 lg:px-16">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55 }}
+          className="mx-auto w-full max-w-2xl rounded-[2rem] border border-white/80 bg-white/70 p-6 shadow-xl shadow-slate-900/5 backdrop-blur sm:p-10"
+        >
+          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#14B8A6]/20 bg-white px-4 py-2 text-sm font-semibold text-[#0D1B2A] shadow-sm">
+            <RoamLogo size="h-5 w-5" rounded="rounded-lg" />
+            Early access
           </div>
-        </div>
-      </section>
 
-      <section className="mx-auto max-w-7xl px-6 py-16 lg:px-8">
-        <div className="grid gap-5 md:grid-cols-4">
-          {features.map((feature) => (
-            <div key={feature.title} className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/5">
-              <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-700">
-                <Icon name={feature.icon} className="h-6 w-6" />
-              </div>
-              <h3 className="text-lg font-bold">{feature.title}</h3>
-              <p className="mt-3 text-sm leading-6 text-slate-600">{feature.body}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+          <h1 className="text-4xl font-black tracking-[-0.035em] text-[#0D1B2A] sm:text-5xl">
+            Join the Roam waitlist.
+          </h1>
+          <p className="mt-4 text-lg leading-8 text-slate-600">
+            Get early access, reserve your username, and help shape the next social travel platform.
+          </p>
 
-      <section className="mx-auto max-w-7xl px-6 py-16 lg:px-8">
-        <div className="grid items-center gap-10 lg:grid-cols-[0.85fr_1fr]">
-          <div>
-            <p className="text-sm font-bold uppercase tracking-[0.25em] text-teal-600">The feed</p>
-            <h2 className="mt-3 text-4xl font-black tracking-tight sm:text-5xl">Travel, but readable.</h2>
-            <p className="mt-5 max-w-xl text-lg leading-8 text-slate-600">
-              Every journey becomes a clean post: route, location, story and stats. Less photo dump, more travel timeline.
+          <div className="mt-8">
+            <WaitlistForm />
+            <p className="mt-4 text-sm text-slate-500">
+              Early access · Reserved usernames · Founding traveller badge
             </p>
           </div>
-
-          <div className="grid gap-4">
-            {activityCards.map((card, index) => (
-              <motion.div
-                key={card.title}
-                initial={{ opacity: 0, x: 24 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.08 }}
-                className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm"
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-950 font-bold text-white">{card.avatar}</div>
-                    <div>
-                      <p className="font-bold">{card.name}</p>
-                      <p className="text-sm text-slate-500">{card.meta}</p>
-                    </div>
-                  </div>
-                  <span className="rounded-full bg-cyan-50 px-3 py-1 text-xs font-bold text-cyan-700">{card.badge}</span>
-                </div>
-                <div className="mt-5 rounded-2xl bg-gradient-to-r from-blue-50 via-cyan-50 to-teal-50 p-5">
-                  <div className="flex items-center gap-3 text-slate-700">
-                    <Icon name="plane" className="h-5 w-5 text-blue-700" />
-                    <p className="text-lg font-black text-slate-950">{card.title}</p>
-                  </div>
-                  <p className="mt-3 text-sm leading-6 text-slate-600">{card.detail}</p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
+        </motion.div>
       </section>
-
-      <section id="waitlist" className="mx-auto max-w-7xl px-6 py-20 lg:px-8">
-        <div className="overflow-hidden rounded-[2rem] bg-slate-950 p-8 text-white shadow-2xl shadow-slate-900/20 sm:p-12 lg:p-16">
-          <div className="grid items-center gap-10 lg:grid-cols-[1fr_0.8fr]">
-            <div>
-              <p className="text-sm font-bold uppercase tracking-[0.25em] text-cyan-300">Join the beta</p>
-              <h2 className="mt-4 text-4xl font-black tracking-tight sm:text-5xl">Be first to explore Roam.</h2>
-              <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-300">
-                Get early access, reserve your username and help shape the travel app before it goes public.
-              </p>
-            </div>
-            <div className="rounded-3xl border border-white/10 bg-white/10 p-5 backdrop-blur">
-              <WaitlistForm compact />
-              <p className="mt-4 text-sm text-slate-300">No spam. Just launch updates and beta invites.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <footer className="mx-auto flex max-w-7xl flex-col gap-4 px-6 pb-10 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between lg:px-8">
-        <div className="flex items-center gap-2 font-semibold text-slate-700">
-          <RoamLogo size="h-6 w-6" rounded="rounded-lg" />
-          Roam
-        </div>
-        <div className="flex gap-5">
-          <a className="hover:text-slate-950" href="#">Privacy</a>
-          <a className="hover:text-slate-950" href="#">Terms</a>
-          <a className="hover:text-slate-950" href="mailto:hello@roam.example">Contact</a>
-        </div>
-      </footer>
-    </main>
+    </Shell>
   );
+}
+
+function LegalPage({ type }) {
+  const isPrivacy = type === "privacy";
+
+  return (
+    <Shell darkFooter={false}>
+      <section className="flex-1 px-6 py-12 sm:px-8 lg:px-16">
+        <article className="mx-auto max-w-3xl rounded-[2rem] border border-white/80 bg-white/75 p-6 shadow-xl shadow-slate-900/5 backdrop-blur sm:p-10">
+          <p className="text-sm font-bold uppercase tracking-[0.2em] text-[#14B8A6]">
+            Roam legal
+          </p>
+          <h1 className="mt-3 text-4xl font-black tracking-[-0.035em] text-[#0D1B2A]">
+            {isPrivacy ? "Privacy Policy" : "Terms of Service"}
+          </h1>
+          <p className="mt-3 text-sm text-slate-500">Last updated: 14 May 2026</p>
+
+          {isPrivacy ? <PrivacyContent /> : <TermsContent />}
+        </article>
+      </section>
+    </Shell>
+  );
+}
+
+function Section({ title, children }) {
+  return (
+    <section className="mt-8">
+      <h2 className="text-xl font-black tracking-tight text-[#0D1B2A]">{title}</h2>
+      <div className="mt-3 space-y-3 text-base leading-7 text-slate-600">{children}</div>
+    </section>
+  );
+}
+
+function PrivacyContent() {
+  return (
+    <>
+      <Section title="Information We Collect">
+        <p>We may collect:</p>
+        <ul className="list-disc space-y-2 pl-6">
+          <li>Account details, including email address, display name, and username.</li>
+          <li>Profile details you choose to add.</li>
+          <li>Travel activities and content you create, including trips, routes, places, photos, captions, journals, and map interactions.</li>
+          <li>Location data where permission is granted.</li>
+          <li>Social interactions such as follows, likes, comments, and profile connections.</li>
+          <li>Device, browser, and app usage data.</li>
+          <li>Support requests and communications.</li>
+        </ul>
+      </Section>
+
+      <Section title="How We Use Information">
+        <p>We use data to:</p>
+        <ul className="list-disc space-y-2 pl-6">
+          <li>Create and manage your account.</li>
+          <li>Display your profile and content.</li>
+          <li>Operate feeds, trips, maps, and community features.</li>
+          <li>Personalise feeds, maps, recommendations, and discovery features.</li>
+          <li>Enable social interactions and community features.</li>
+          <li>Improve product performance and reliability.</li>
+          <li>Prevent abuse, spam, fraud, or misuse.</li>
+          <li>Communicate important service updates.</li>
+        </ul>
+      </Section>
+
+      <Section title="Sharing of Information">
+        <p>We do not sell personal data. We may share data with:</p>
+        <ul className="list-disc space-y-2 pl-6">
+          <li>Infrastructure providers, including hosting, analytics, and authentication providers.</li>
+          <li>Legal authorities where required by law.</li>
+          <li>Other users based on your privacy settings.</li>
+        </ul>
+      </Section>
+
+      <Section title="Privacy Controls">
+        <p>You may control visibility of content such as public, followers or approved users, and private. You are responsible for what you choose to publish.</p>
+      </Section>
+
+      <Section title="Data Retention">
+        <p>We retain data while your account is active or where needed for legal, fraud prevention, or operational reasons.</p>
+      </Section>
+
+      <Section title="Security">
+        <p>We use reasonable technical and organisational safeguards. No system is guaranteed to be fully secure.</p>
+      </Section>
+
+      <Section title="Your Rights">
+        <p>Depending on your location, you may request:</p>
+        <ul className="list-disc space-y-2 pl-6">
+          <li>Access to your data.</li>
+          <li>Correction of inaccurate data.</li>
+          <li>Deletion of your account or data.</li>
+          <li>Export of certain data.</li>
+        </ul>
+        <p>Email <a className="font-semibold text-[#0D1B2A] underline" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.</p>
+      </Section>
+
+      <Section title="Children">
+        <p>Roam is not intended for users under 13, or a higher minimum age where required locally.</p>
+      </Section>
+
+      <Section title="Changes">
+        <p>We may update this policy. Material updates may be communicated in-app or by email.</p>
+      </Section>
+    </>
+  );
+}
+
+
+function TermsContent() {
+  return (
+    <>
+      <Section title="Overview">
+        <p>
+          These terms govern your use of Roam, including the website, beta access, and related services. By using Roam, you agree to use the service responsibly and lawfully.
+        </p>
+      </Section>
+      <Section title="Beta status">
+        <p>
+          Roam is currently in early development. Features may change, break, or be removed as the product evolves toward public release.
+        </p>
+      </Section>
+      <Section title="User content">
+        <p>
+          You are responsible for the content you add to Roam, including photos, profile information, travel memories, and location-based posts. Do not upload content you do not have the right to use.
+        </p>
+      </Section>
+      <Section title="Acceptable use">
+        <p>
+          Do not misuse Roam, interfere with the service, attempt unauthorised access, scrape the platform, harass users, or post unlawful, harmful, or misleading content.
+        </p>
+      </Section>
+      <Section title="Availability">
+        <p>
+          Roam is provided on an early-access basis. We aim to keep the service available, but we do not guarantee uninterrupted access during development.
+        </p>
+      </Section>
+      <Section title="Contact">
+        <p>
+          For terms or account questions, email <a className="font-semibold text-[#0D1B2A] underline" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
+        </p>
+      </Section>
+    </>
+  );
+}
+
+function SupportPage() {
+  return (
+    <Shell darkFooter={false}>
+      <section className="flex flex-1 items-center px-6 py-16 sm:px-8 lg:px-16">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55 }}
+          className="mx-auto grid w-full max-w-5xl gap-6 lg:grid-cols-[0.85fr_1.15fr]"
+        >
+          <div className="rounded-[2rem] border border-white/80 bg-white/75 p-6 shadow-xl shadow-slate-900/5 backdrop-blur sm:p-10">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#14B8A6]/10 text-[#0F766E]">
+              <Icon name="mail" />
+            </div>
+            <h1 className="mt-6 text-4xl font-black tracking-[-0.035em] text-[#0D1B2A]">Support</h1>
+            <p className="mt-4 text-lg leading-8 text-slate-600">
+              Need help with Roam? Email us and we’ll get back to you as soon as possible.
+            </p>
+            <a
+              href={`mailto:${SUPPORT_EMAIL}`}
+              className="mt-8 inline-flex h-12 items-center justify-center rounded-2xl bg-[#0D1B2A] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[#14283d]"
+            >
+              {SUPPORT_EMAIL}
+            </a>
+          </div>
+
+          <div className="rounded-[2rem] border border-white/80 bg-white/55 p-6 shadow-xl shadow-slate-900/5 backdrop-blur sm:p-10">
+            <h2 className="text-2xl font-black tracking-tight text-[#0D1B2A]">What to include</h2>
+            <div className="mt-5 space-y-4 text-base leading-7 text-slate-600">
+              <p>For account, privacy, data, or beta access questions, include the email address connected to your Roam account.</p>
+              <p>For bug reports, include your device, browser, screenshots where useful, and what you were trying to do.</p>
+              <p>For TestFlight issues, include the Apple ID email used for beta access.</p>
+            </div>
+          </div>
+        </motion.div>
+      </section>
+    </Shell>
+  );
+}
+
+function NotFoundPage() {
+  return (
+    <Shell darkFooter={false}>
+      <section className="flex flex-1 items-center justify-center px-6 py-16">
+        <div className="max-w-md text-center">
+          <h1 className="text-5xl font-black tracking-[-0.035em] text-[#0D1B2A]">Page not found</h1>
+          <p className="mt-4 text-slate-600">This Roam page does not exist.</p>
+          <button
+            onClick={() => navigateTo("/")}
+            className="mt-8 inline-flex h-12 items-center justify-center rounded-2xl bg-[#0D1B2A] px-5 text-sm font-bold text-white"
+          >
+            Go home
+          </button>
+        </div>
+      </section>
+    </Shell>
+  );
+}
+
+export default function RoamLandingPage() {
+  const pathname = usePathname();
+
+  if (pathname === "/") return <HomePage />;
+  if (pathname === "/waitlist") return <WaitlistPage />;
+  if (pathname === "/privacy") return <LegalPage type="privacy" />;
+  if (pathname === "/terms") return <LegalPage type="terms" />;
+  if (pathname === "/support") return <SupportPage />;
+
+  return <NotFoundPage />;
 }

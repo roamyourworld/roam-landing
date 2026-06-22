@@ -8,6 +8,30 @@ const GOOGLE_NEARBY_URL = 'https://places.googleapis.com/v1/places:searchNearby'
 const GOOGLE_TEXT_URL = 'https://places.googleapis.com/v1/places:searchText';
 const DEFAULT_RADIUS = 4500;
 const DEFAULT_LIMIT = 20;
+const DRINKS_RECALL_QUERIES = ['bars', 'pubs', 'bars nearby', 'pubs nearby'];
+const DRINKS_EVIDENCE_TYPES = [
+  'bar',
+  'pub',
+  'wine_bar',
+  'night_club',
+  'bar_and_grill',
+  'brewery',
+  'brewpub',
+  'beer_garden',
+  'sports_bar',
+  'live_music_venue',
+];
+const DRINKS_EVIDENCE_TERMS = ['bar', 'pub', 'beer', 'wine', 'cocktail'];
+const BATH_RECALL_QUERIES = [
+  'thermal bath',
+  'thermal baths',
+  'public bath',
+  'budapest baths',
+  'rudas bath',
+  'gellert bath',
+  'széchenyi bath',
+  'spa',
+];
 
 function firstQueryValue(value) {
   return Array.isArray(value) ? value[0] : value;
@@ -37,6 +61,7 @@ function categoryKey(category) {
   if (key === 'coworking' || key === 'coworking_space') return 'coworking';
   if (key === 'viewpoints' || key === 'viewpoint' || key === 'views') return 'viewpoints';
   if (key === 'hotel' || key === 'hotels' || key === 'stay' || key === 'stays') return 'stay';
+  if (key === 'shopping' || key === 'shop' || key === 'shops' || key === 'store' || key === 'stores') return 'shopping';
   return key;
 }
 
@@ -54,6 +79,8 @@ function categorySearchLabel(key) {
       return 'viewpoints';
     case 'stay':
       return 'hotels';
+    case 'shopping':
+      return 'shopping';
     default:
       return 'places';
   }
@@ -66,13 +93,15 @@ function nearbyTypesForCategory(category) {
     case 'food':
       return ['restaurant', 'meal_takeaway', 'bakery', 'cafe'];
     case 'drinks':
-      return ['bar', 'pub', 'wine_bar'];
+      return ['bar', 'pub', 'night_club', 'wine_bar', 'bar_and_grill', 'brewery', 'live_music_venue'];
     case 'coworking':
       return ['coworking_space'];
     case 'viewpoints':
       return ['tourist_attraction', 'museum', 'art_gallery', 'historical_landmark', 'observation_deck'];
     case 'stay':
       return ['lodging', 'hotel'];
+    case 'shopping':
+      return ['store', 'shopping_mall'];
     default:
       return ['cafe', 'restaurant', 'tourist_attraction'];
   }
@@ -80,6 +109,25 @@ function nearbyTypesForCategory(category) {
 
 function textQueryForCategory(category, lat, lng) {
   return `${categorySearchLabel(categoryKey(category))} near ${lat},${lng}`;
+}
+
+function isBathTextQuery(query) {
+  return /\b(baths?|thermal\s+baths?|public\s+baths?|spa|spas)\b/i.test(String(query ?? ''));
+}
+
+function textSearchQueriesForQuery(query) {
+  const trimmed = String(query ?? '').trim();
+  if (!isBathTextQuery(trimmed)) return [trimmed].filter(Boolean);
+  const queries = [...BATH_RECALL_QUERIES, trimmed].filter(Boolean);
+  return [...new Set(queries.map((item) => item.trim()).filter(Boolean))];
+}
+
+function placeDedupeKey(place) {
+  return [
+    place.providerPlaceId,
+    String(place.name ?? '').trim().toLowerCase(),
+    String(place.formattedAddress ?? place.address ?? '').trim().toLowerCase(),
+  ].filter(Boolean).join('|');
 }
 
 function shouldFallbackToTextSearch(response, data) {
@@ -94,13 +142,24 @@ function shouldFallbackToTextSearch(response, data) {
     || message.includes('invalid');
 }
 
-function normalizeCategory(types = [], fallback = 'Food') {
-  const joined = types.join(' ').toLowerCase();
+function normalizeCategory(types = [], fallback = 'Food', name = '') {
+  const joined = [...types, name].join(' ').toLowerCase();
+  if (/\b(baths?|thermal[_\s-]?baths?|public[_\s-]?baths?|spa|spas|sauna|wellness|sz[eé]chenyi|szechenyi|gell[eé]rt|gellert|rudas)\b/.test(joined)) return 'Attractions';
   if (joined.includes('cafe') || joined.includes('coffee')) return 'Coffee';
-  if (joined.includes('bar') || joined.includes('pub') || joined.includes('wine_bar')) return 'Drinks';
+  if (
+    joined.includes('bar')
+    || joined.includes('pub')
+    || joined.includes('wine_bar')
+    || joined.includes('night_club')
+    || joined.includes('brewery')
+    || joined.includes('brewpub')
+    || joined.includes('beer_garden')
+    || joined.includes('live_music_venue')
+  ) return 'Drinks';
   if (joined.includes('restaurant') || joined.includes('meal_takeaway') || joined.includes('bakery') || joined.includes('food') || joined.includes('fast_food')) return 'Food';
   if (joined.includes('cowork')) return 'Coworking';
   if (joined.includes('hotel') || joined.includes('lodging')) return 'Stay';
+  if (joined.includes('store') || joined.includes('shopping_mall') || joined.includes('market')) return 'Shopping';
   if (joined.includes('tourist_attraction') || joined.includes('museum') || joined.includes('art_gallery') || joined.includes('historical_landmark') || joined.includes('observation_deck') || joined.includes('landmark') || joined.includes('viewpoint')) return 'Viewpoints';
   return fallback;
 }
@@ -110,12 +169,14 @@ function normalizePlace(place, fallbackCategory) {
   const lat = place.location?.latitude;
   const lng = place.location?.longitude;
   if (!providerPlaceId || typeof lat !== 'number' || typeof lng !== 'number') return null;
-  const category = normalizeCategory([place.primaryType, ...(place.types ?? [])].filter(Boolean), fallbackCategory);
+  const googleTypes = [place.primaryType, ...(place.types ?? [])].filter(Boolean);
+  const displayName = place.displayName?.text || providerPlaceId;
+  const category = normalizeCategory(googleTypes, fallbackCategory, displayName);
   return {
     id: `google:${providerPlaceId}`,
     provider: 'google',
     providerPlaceId,
-    name: place.displayName?.text || providerPlaceId,
+    name: displayName,
     category,
     categories: [category],
     primaryCategory: category,
@@ -129,7 +190,47 @@ function normalizePlace(place, fallbackCategory) {
     addressComponents: Array.isArray(place.addressComponents) ? place.addressComponents : null,
     distance: typeof place.distanceMeters === 'number' ? place.distanceMeters : null,
     distanceMeters: typeof place.distanceMeters === 'number' ? place.distanceMeters : null,
+    _googlePrimaryType: place.primaryType ?? null,
+    _googleTypes: Array.isArray(place.types) ? place.types : [],
   };
+}
+
+function hasDrinksEvidence(place) {
+  const types = [place._googlePrimaryType, ...(place._googleTypes ?? [])].filter(Boolean);
+  const typeSet = new Set(types.map((type) => String(type).toLowerCase()));
+  if (DRINKS_EVIDENCE_TYPES.some((type) => typeSet.has(type))) return true;
+
+  const searchableText = [
+    place.name,
+    place.formattedAddress,
+    place.address,
+  ].filter(Boolean).join(' ').toLowerCase();
+  return DRINKS_EVIDENCE_TERMS.some((term) => searchableText.includes(term));
+}
+
+function publicPlace(place) {
+  const { _googlePrimaryType, _googleTypes, ...rest } = place;
+  return rest;
+}
+
+function asDrinksPlace(place) {
+  return {
+    ...place,
+    category: 'Drinks',
+    categories: ['Drinks'],
+    primaryCategory: 'Drinks',
+  };
+}
+
+function chooseDrinksResults(primaryPlaces, recalledPlaces, limit) {
+  const primaryIds = new Set(primaryPlaces.map((place) => place.providerPlaceId));
+  const recallOnly = recalledPlaces.filter((place) => !primaryIds.has(place.providerPlaceId));
+  const primaryKeepCount = Math.max(0, limit - recallOnly.length);
+  return [
+    ...primaryPlaces.slice(0, primaryKeepCount),
+    ...recallOnly,
+    ...primaryPlaces.slice(primaryKeepCount),
+  ].slice(0, limit);
 }
 
 export async function nearbyPlaces(req, res) {
@@ -209,7 +310,67 @@ export async function nearbyPlaces(req, res) {
   try {
     let activeEndpoint = requestDebug.endpoint;
     let activeUrl = googleUrl;
+    const recallDebug = {
+      ran: false,
+      queries: [],
+      returned: 0,
+      accepted: 0,
+      added: 0,
+      rejected: 0,
+      errors: [],
+    };
     let result = await callGoogle(googleUrl, body, activeEndpoint);
+
+    if (endpointType === 'text' && isBathTextQuery(query)) {
+      activeEndpoint = 'textSearchBathExpansion';
+      activeUrl = GOOGLE_TEXT_URL;
+      recallDebug.ran = true;
+      const merged = new Map();
+      let firstError = null;
+
+      for (const textQuery of textSearchQueriesForQuery(query)) {
+        recallDebug.queries.push(textQuery);
+        console.info(`[places:diag] bathRecallQuery=${textQuery}`);
+        const textResult = await callGoogle(GOOGLE_TEXT_URL, makeTextBody(textQuery), `bathRecall:${textQuery}`);
+
+        if (!textResult.response.ok) {
+          const errorInfo = {
+            query: textQuery,
+            status: textResult.response.status,
+            googleStatus: textResult.data?.error?.status ?? null,
+            message: textResult.data?.error?.message ?? null,
+          };
+          recallDebug.errors.push(errorInfo);
+          firstError ??= textResult;
+          continue;
+        }
+
+        const rawPlaces = Array.isArray(textResult.data?.places) ? textResult.data.places : [];
+        recallDebug.returned += rawPlaces.length;
+        for (const place of rawPlaces) {
+          const normalized = normalizePlace(place, fallbackCategory);
+          if (!normalized) {
+            recallDebug.rejected += 1;
+            continue;
+          }
+          const key = placeDedupeKey(normalized);
+          if (!key || merged.has(key)) continue;
+          merged.set(key, place);
+          recallDebug.accepted += 1;
+          if (merged.size >= limit) break;
+        }
+        if (merged.size >= limit) break;
+      }
+
+      const mergedPlaces = Array.from(merged.values()).slice(0, limit);
+      recallDebug.added = mergedPlaces.length;
+      result = mergedPlaces.length
+        ? {
+            response: { ok: true, status: 200 },
+            data: { places: mergedPlaces },
+          }
+        : firstError ?? result;
+    }
 
     if (endpointType === 'nearby' && shouldFallbackToTextSearch(result.response, result.data)) {
       const fallbackQuery = textQueryForCategory(normalizedCategory, lat, lng);
@@ -257,13 +418,61 @@ export async function nearbyPlaces(req, res) {
     }
 
     const normalizedPlaces = (data.places ?? []).map((place) => normalizePlace(place, fallbackCategory)).filter(Boolean);
-    const places = normalizedCategory === 'viewpoints'
+    let places = endpointType === 'nearby' && normalizedCategory === 'viewpoints'
       ? normalizedPlaces.filter((place) => place.category === 'Viewpoints')
       : normalizedPlaces;
+
+    if (endpointType === 'nearby' && normalizedCategory === 'drinks') {
+      recallDebug.ran = true;
+      places = places.filter(hasDrinksEvidence).map(asDrinksPlace);
+      const merged = new Map(places.map((place) => [place.providerPlaceId, place]));
+      const recallAcceptedPlaces = [];
+
+      for (const recallQuery of DRINKS_RECALL_QUERIES) {
+        const textQuery = recallQuery;
+        recallDebug.queries.push(textQuery);
+        console.info(`[places:diag] drinksRecallQuery=${textQuery}`);
+        const recallResult = await callGoogle(GOOGLE_TEXT_URL, makeTextBody(textQuery), `drinksRecall:${recallQuery}`);
+
+        if (!recallResult.response.ok) {
+          recallDebug.errors.push({
+            query: recallQuery,
+            status: recallResult.response.status,
+            googleStatus: recallResult.data?.error?.status ?? null,
+            message: recallResult.data?.error?.message ?? null,
+          });
+          continue;
+        }
+
+        const recalledPlaces = (recallResult.data.places ?? [])
+          .map((place) => normalizePlace(place, fallbackCategory))
+          .filter(Boolean);
+        recallDebug.returned += recalledPlaces.length;
+
+        for (const recalledPlace of recalledPlaces) {
+          if (!hasDrinksEvidence(recalledPlace)) {
+            recallDebug.rejected += 1;
+            continue;
+          }
+
+          recallDebug.accepted += 1;
+          if (!merged.has(recalledPlace.providerPlaceId)) {
+            const drinksPlace = asDrinksPlace(recalledPlace);
+            merged.set(drinksPlace.providerPlaceId, drinksPlace);
+            recallAcceptedPlaces.push(drinksPlace);
+            recallDebug.added += 1;
+          }
+        }
+      }
+
+      places = chooseDrinksResults(places, recallAcceptedPlaces, limit);
+    }
+
+    const responsePlaces = places.map(publicPlace);
     console.info(`[places:diag] nearbyParsed=${places.length}`);
-    console.info(`[places:diag] firstResult=${places[0] ? `${places[0].name} | ${places[0].formattedAddress ?? places[0].address ?? ''}` : 'none'}`);
+    console.info(`[places:diag] firstResult=${responsePlaces[0] ? `${responsePlaces[0].name} | ${responsePlaces[0].formattedAddress ?? responsePlaces[0].address ?? ''}` : 'none'}`);
     return res.status(200).json({
-      places,
+      places: responsePlaces,
       requestDebug: {
         ...requestDebug,
         endpoint: activeEndpoint,
@@ -271,8 +480,9 @@ export async function nearbyPlaces(req, res) {
         locationBias: endpointType === 'text' ? { lat, lng, radius } : null,
         includedTypes: endpointType === 'nearby' ? selectedIncludedTypes : [],
         typeFilter: endpointType === 'nearby' ? 'includedPrimaryTypes' : null,
-        count: places.length,
-        firstResult: places[0] ? { name: places[0].name, address: places[0].formattedAddress ?? places[0].address ?? null } : null,
+        drinksRecall: recallDebug,
+        count: responsePlaces.length,
+        firstResult: responsePlaces[0] ? { name: responsePlaces[0].name, address: responsePlaces[0].formattedAddress ?? responsePlaces[0].address ?? null } : null,
       },
     });
   } catch (error) {

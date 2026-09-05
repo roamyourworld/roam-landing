@@ -1,0 +1,1268 @@
+[
+  {
+    "city": "Manchester",
+    "lat": 53.483,
+    "lng": -2.245,
+    "radius": 1600,
+    "source": "read-only unfiltered API query=coffee; preserved Google evidence; not raw Nearby response",
+    "candidates": [
+      {
+        "id": "ChIJp3QrmQaxe0gRWZgf4Su7VRg",
+        "displayName": {
+          "text": "Factory Coffee MCR"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "food",
+          "store",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.4814642,
+          "longitude": -2.2495324
+        }
+      },
+      {
+        "id": "ChIJiUJQa6Oxe0gRgqbjvsRwA5Q",
+        "displayName": {
+          "text": "Coffee Lab Manchester Piccadilly."
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "food",
+          "store",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.480537399999996,
+          "longitude": -2.2398390999999997
+        }
+      },
+      {
+        "id": "ChIJfyUr98Cxe0gRO4YqOgxB7lg",
+        "displayName": {
+          "text": "Moose"
+        },
+        "primaryType": "breakfast_restaurant",
+        "types": [
+          "breakfast_restaurant",
+          "cafe",
+          "food_store",
+          "restaurant",
+          "food",
+          "store",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.4804587,
+          "longitude": -2.2406053
+        }
+      },
+      {
+        "id": "ChIJOTaknzmxe0gRg7ore3_48_E",
+        "displayName": {
+          "text": "The Brewentists cafe"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "food",
+          "store",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.4792687,
+          "longitude": -2.2425026999999997
+        }
+      },
+      {
+        "id": "ChIJaZRoYPCxe0gRtPD94eOj8ik",
+        "displayName": {
+          "text": "Mukafe Studio"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "food",
+          "store",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.4771632,
+          "longitude": -2.2377976
+        }
+      },
+      {
+        "id": "ChIJmWj0iTixe0gR5MoUIAo3NA0",
+        "displayName": {
+          "text": "Bold Street Coffee Manchester"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "food",
+          "store",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.4804531,
+          "longitude": -2.2448791
+        }
+      },
+      {
+        "id": "ChIJwzRkj0Sxe0gR1boWjF7kjAQ",
+        "displayName": {
+          "text": "Coffee House City Tower"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "food",
+          "store",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.4799115,
+          "longitude": -2.2385498
+        }
+      },
+      {
+        "id": "ChIJQYvvrZuxe0gRg58pkd6QLG4",
+        "displayName": {
+          "text": "Blank Street Coffee"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "food",
+          "store",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.4810306,
+          "longitude": -2.2449707
+        }
+      },
+      {
+        "id": "ChIJ7yeQqTGxe0gRXA52mnDLezc",
+        "displayName": {
+          "text": "Nomad Coffee"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "food",
+          "store",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.4821719,
+          "longitude": -2.2340486
+        }
+      },
+      {
+        "id": "ChIJmaGk8iuxe0gRO_NDLgkeOBE",
+        "displayName": {
+          "text": "Oxpot Coffee"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "food",
+          "store",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.4825434,
+          "longitude": -2.2466122
+        }
+      },
+      {
+        "id": "ChIJ-7x-_dmxe0gRjiqWR0F-YYc",
+        "displayName": {
+          "text": "Fort Coffee"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "food",
+          "store",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.4770173,
+          "longitude": -2.2501333999999997
+        }
+      },
+      {
+        "id": "ChIJrX2WK7mxe0gRQ1Bpiyhd8AM",
+        "displayName": {
+          "text": "Just Between Friends Coffee"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "food",
+          "store",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.4834446,
+          "longitude": -2.2350532999999997
+        }
+      },
+      {
+        "id": "ChIJUW21fACxe0gRyDvc3zx2FC0",
+        "displayName": {
+          "text": "Mouro Coffee"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "food",
+          "store",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.4836519,
+          "longitude": -2.2347620999999998
+        }
+      },
+      {
+        "id": "ChIJIYxxgGqxe0gRtoJ9_NWwxdU",
+        "displayName": {
+          "text": "92 Degrees Coffee"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "food",
+          "store",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.4804028,
+          "longitude": -2.2467847
+        }
+      },
+      {
+        "id": "ChIJpyiy6Oyxe0gR6msSMdRJV_s",
+        "displayName": {
+          "text": "Allpress Coffee Roasters Manchester"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "food",
+          "store",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.486753799999995,
+          "longitude": -2.23909
+        }
+      },
+      {
+        "id": "ChIJmUTgkb6xe0gRynC19vYnyLw",
+        "displayName": {
+          "text": "Idle Hands Coffee"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "food",
+          "store",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.4811951,
+          "longitude": -2.2330096999999998
+        }
+      },
+      {
+        "id": "ChIJTd_lcfGxe0gRr0cY6XY_M64",
+        "displayName": {
+          "text": "Black Sheep Coffee - St Peter's Square"
+        },
+        "primaryType": "food_store",
+        "types": [
+          "tea_house",
+          "food_store",
+          "food",
+          "store",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.4779954,
+          "longitude": -2.2429209
+        }
+      },
+      {
+        "id": "ChIJh90HSwCxe0gRmEaWaPLS2jE",
+        "displayName": {
+          "text": "Gran T's Coffee House - NQ / Ancoats"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "food",
+          "store",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.4835241,
+          "longitude": -2.230889
+        }
+      },
+      {
+        "id": "ChIJhcrI9sOxe0gRcOCKdjUec08",
+        "displayName": {
+          "text": "POT KETTLE BLACK Barton Arcade"
+        },
+        "primaryType": "cafe",
+        "types": [
+          "cafe",
+          "brunch_restaurant",
+          "breakfast_restaurant",
+          "pastry_shop",
+          "dessert_shop",
+          "bakery",
+          "confectionery",
+          "food_store",
+          "restaurant",
+          "food",
+          "store",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.482750100000004,
+          "longitude": -2.2463010999999997
+        }
+      },
+      {
+        "id": "ChIJwR5jmyqxe0gRL79yu--sNx0",
+        "displayName": {
+          "text": "ASAP Coffee"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "food",
+          "store",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.4810982,
+          "longitude": -2.2324536999999998
+        }
+      }
+    ]
+  },
+  {
+    "city": "London",
+    "lat": 51.5074,
+    "lng": -0.1278,
+    "radius": 1600,
+    "source": "read-only unfiltered API query=coffee; preserved Google evidence; not raw Nearby response",
+    "candidates": [
+      {
+        "id": "ChIJX4A8E_0FdkgRKyOIUG0faZs",
+        "displayName": {
+          "text": "Kiss the Hippo Coffee Covent Garden"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "food",
+          "store",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 51.5111573,
+          "longitude": -0.1265204
+        }
+      },
+      {
+        "id": "ChIJk8esGUkFdkgRNX7ND662xwc",
+        "displayName": {
+          "text": "Kava Local Coffee (specialty coffee)"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "food",
+          "store",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 51.5032624,
+          "longitude": -0.11416019999999999
+        }
+      },
+      {
+        "id": "ChIJKT2EVq4FdkgRyMUL_oyazmA",
+        "displayName": {
+          "text": "Joe Blake's"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "food",
+          "store",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 51.5084663,
+          "longitude": -0.12471800000000001
+        }
+      },
+      {
+        "id": "ChIJNaE_4TAFdkgR3sm3ondG6U4",
+        "displayName": {
+          "text": "Kiss the Hippo Coffee Soho"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "food",
+          "store",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 51.511715699999996,
+          "longitude": -0.1379002
+        }
+      },
+      {
+        "id": "ChIJMbr6OoYFdkgRdvMQ8oQJit0",
+        "displayName": {
+          "text": "Page Common Coffee House"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "food",
+          "store",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 51.5093786,
+          "longitude": -0.12677300000000002
+        }
+      },
+      {
+        "id": "ChIJQVuAyHwFdkgRRONXLgGXyGA",
+        "displayName": {
+          "text": "Hideaway Coffee House"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "food",
+          "store",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 51.511337499999996,
+          "longitude": -0.1352386
+        }
+      },
+      {
+        "id": "ChIJ764tuCobdkgRJW4oftRWMnU",
+        "displayName": {
+          "text": "Lever & Bloom Coffee"
+        },
+        "primaryType": "bakery",
+        "types": [
+          "bakery",
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "food",
+          "store",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 51.516518999999995,
+          "longitude": -0.1260372
+        }
+      },
+      {
+        "id": "ChIJMyWOCs0EdkgR36UVVdRiiv0",
+        "displayName": {
+          "text": "Coffee Island"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "food",
+          "store",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 51.5124699,
+          "longitude": -0.1272752
+        }
+      },
+      {
+        "id": "ChIJx_iWb6gFdkgRRUOafu8R5P4",
+        "displayName": {
+          "text": "Blank Street Coffee"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "food",
+          "store",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 51.5098047,
+          "longitude": -0.12266950000000001
+        }
+      },
+      {
+        "id": "ChIJM1LiXG0FdkgRNJHg3M0tuMo",
+        "displayName": {
+          "text": "Bija Coffee"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "food",
+          "store",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 51.5092772,
+          "longitude": -0.13315939999999998
+        }
+      },
+      {
+        "id": "ChIJY1TR97gFdkgRGF4CWyWhGgo",
+        "displayName": {
+          "text": "Guillam Coffee House - St James"
+        },
+        "primaryType": "brunch_restaurant",
+        "types": [
+          "brunch_restaurant",
+          "cafe",
+          "restaurant",
+          "food",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 51.506890999999996,
+          "longitude": -0.1388121
+        }
+      },
+      {
+        "id": "ChIJExFFUUMFdkgR8fKDv4FDsig",
+        "displayName": {
+          "text": "% ARABICA London Covent Garden"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "food",
+          "store",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 51.5117475,
+          "longitude": -0.12403559999999998
+        }
+      },
+      {
+        "id": "ChIJa1ukL80EdkgRhI1r9wFYz4g",
+        "displayName": {
+          "text": "Monmouth Coffee Company"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "food",
+          "store",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 51.514389099999995,
+          "longitude": -0.1268041
+        }
+      },
+      {
+        "id": "ChIJySI10c0EdkgR0dYF8qnNP2I",
+        "displayName": {
+          "text": "Notes Coffee Roasters & Bar | Trafalgar Square"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "bar",
+          "food_store",
+          "food",
+          "store",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 51.5097081,
+          "longitude": -0.1267207
+        }
+      },
+      {
+        "id": "ChIJ3cnxHCQbdkgRgfKL7JRa-4Y",
+        "displayName": {
+          "text": "Blank Street Coffee"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "food",
+          "store",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 51.5153754,
+          "longitude": -0.1298765
+        }
+      },
+      {
+        "id": "ChIJo8lJdMsFdkgRMfDJivt_L7Q",
+        "displayName": {
+          "text": "The Colombian Coffee Company"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "food",
+          "store",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 51.5137418,
+          "longitude": -0.1305585
+        }
+      },
+      {
+        "id": "ChIJdzu9lKwFdkgRfbEgfVg84OU",
+        "displayName": {
+          "text": "Studio Coffee"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "wine_bar",
+          "cocktail_bar",
+          "cafe",
+          "bakery",
+          "bar",
+          "food_store",
+          "food",
+          "store",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 51.510254499999995,
+          "longitude": -0.12413739999999998
+        }
+      },
+      {
+        "id": "ChIJG3_r8HMbdkgR9HidOPXWY6k",
+        "displayName": {
+          "text": "Blank Street Coffee"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "food",
+          "store",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 51.5150558,
+          "longitude": -0.1359173
+        }
+      },
+      {
+        "id": "ChIJ_9pww5AFdkgR2F_F61bq7hY",
+        "displayName": {
+          "text": "Wolfox Speciality Coffee - Covent Garden"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "wine_bar",
+          "coffee_roastery",
+          "breakfast_restaurant",
+          "cafe",
+          "bakery",
+          "bar",
+          "food_store",
+          "restaurant",
+          "food",
+          "store",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 51.514546599999996,
+          "longitude": -0.12674939999999998
+        }
+      },
+      {
+        "id": "ChIJnaA4MvEFdkgRzDDUof3P8DQ",
+        "displayName": {
+          "text": "St George Coffee Shop & Wine Bar"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "wine_bar",
+          "cafe",
+          "bar",
+          "food_store",
+          "food",
+          "store",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 51.509923699999995,
+          "longitude": -0.1271185
+        }
+      }
+    ]
+  },
+  {
+    "city": "Leeds",
+    "lat": 53.8008,
+    "lng": -1.5491,
+    "radius": 1600,
+    "source": "read-only unfiltered API query=coffee; preserved Google evidence; not raw Nearby response",
+    "candidates": [
+      {
+        "id": "ChIJucOPxhtceUgRvyLnR-tjZu8",
+        "displayName": {
+          "text": "Kapow Coffee"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cake_shop",
+          "cafe",
+          "bakery",
+          "manufacturer",
+          "food_store",
+          "wholesaler",
+          "store",
+          "food",
+          "point_of_interest",
+          "service",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.7987015,
+          "longitude": -1.5428089
+        }
+      },
+      {
+        "id": "ChIJSdnfxyRdeUgREbO_vRBJ9SM",
+        "displayName": {
+          "text": "Blank Street Coffee"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "store",
+          "food",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.797475299999995,
+          "longitude": -1.5449789999999999
+        }
+      },
+      {
+        "id": "ChIJEdkwYh1ceUgRhIlMH18C1YY",
+        "displayName": {
+          "text": "The Union Coffee House"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "store",
+          "food",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.801038,
+          "longitude": -1.5515198
+        }
+      },
+      {
+        "id": "ChIJmRK3NABdeUgRlZ27VSHqmyw",
+        "displayName": {
+          "text": "Vinyl Grounds"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "wine_bar",
+          "bar",
+          "cafe",
+          "food_store",
+          "store",
+          "food",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.796736499999994,
+          "longitude": -1.5410122
+        }
+      },
+      {
+        "id": "ChIJU-2Y_HNdeUgRYZ3nNEbwI2A",
+        "displayName": {
+          "text": "Miles & Co Coffee"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "store",
+          "food",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.7960965,
+          "longitude": -1.5387994
+        }
+      },
+      {
+        "id": "ChIJ4cEsZKVdeUgRs9AaelUaHxo",
+        "displayName": {
+          "text": "Caffeine Addict Leeds City"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "store",
+          "food",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.7943102,
+          "longitude": -1.5429728999999999
+        }
+      },
+      {
+        "id": "ChIJ_6ovJO1BeUgRPwUCriZJE10",
+        "displayName": {
+          "text": "92 Degrees Coffee"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "store",
+          "food",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.803052699999995,
+          "longitude": -1.5455489
+        }
+      },
+      {
+        "id": "ChIJQWNJc-ZdeUgR-W46mwKKxJ4",
+        "displayName": {
+          "text": "Grounded & Co"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "store",
+          "food",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.800907599999995,
+          "longitude": -1.5410074
+        }
+      },
+      {
+        "id": "ChIJhRH3KTldeUgRKiQsyR62Ne8",
+        "displayName": {
+          "text": "The Clubhouse Coffee Leeds"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "wine_bar",
+          "liquor_store",
+          "sandwich_shop",
+          "bar",
+          "cafe",
+          "food_store",
+          "store",
+          "restaurant",
+          "food",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.7979889,
+          "longitude": -1.5500673999999999
+        }
+      },
+      {
+        "id": "ChIJn3JbnnldeUgRJAAGw_0MZtk",
+        "displayName": {
+          "text": "Maya's Cafe Leeds"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "store",
+          "food",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.7961266,
+          "longitude": -1.5451598
+        }
+      },
+      {
+        "id": "ChIJI7ppoV5deUgRun38f6riA98",
+        "displayName": {
+          "text": "Sonder"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "store",
+          "food",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.8002544,
+          "longitude": -1.5403782
+        }
+      },
+      {
+        "id": "ChIJC3tI1jRdeUgRLO4jkSH3Yz8",
+        "displayName": {
+          "text": "Raw Coffee Roasters"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "store",
+          "food",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.7951863,
+          "longitude": -1.54552
+        }
+      },
+      {
+        "id": "ChIJIV0smE9deUgRKCMFpqt2vbI",
+        "displayName": {
+          "text": "Coffee Room Leeds"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "store",
+          "food",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.794436,
+          "longitude": -1.547581
+        }
+      },
+      {
+        "id": "ChIJq6qeeh1ceUgRMjUzY6OVacs",
+        "displayName": {
+          "text": "Stage Espresso & Brewbar"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "store",
+          "food",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.8008362,
+          "longitude": -1.5509012
+        }
+      },
+      {
+        "id": "ChIJV81Ixq5deUgRRXkviUYOSV0",
+        "displayName": {
+          "text": "Jasmine Cafe"
+        },
+        "primaryType": "cafe",
+        "types": [
+          "cafe",
+          "dessert_shop",
+          "bakery",
+          "confectionery",
+          "food_store",
+          "store",
+          "food",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.800601199999996,
+          "longitude": -1.5475628
+        }
+      },
+      {
+        "id": "ChIJTfaQHRxceUgRFVhevBjeKgw",
+        "displayName": {
+          "text": "200 Degrees Coffee Shop & Barista School"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "store",
+          "food",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.7975639,
+          "longitude": -1.5459736
+        }
+      },
+      {
+        "id": "ChIJUdF3e1JdeUgR5TUdI3RUw5Y",
+        "displayName": {
+          "text": "Flamingos Coffee House"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "store",
+          "food",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.796436899999996,
+          "longitude": -1.5418437
+        }
+      },
+      {
+        "id": "ChIJK_OcUhpceUgRZ35ZCULBatE",
+        "displayName": {
+          "text": "Bella Caf\u00e8"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "breakfast_restaurant",
+          "cafe",
+          "food_store",
+          "store",
+          "restaurant",
+          "food",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.7993408,
+          "longitude": -1.5417579000000001
+        }
+      },
+      {
+        "id": "ChIJq6qaKhxceUgRtfpPzae8JoM",
+        "displayName": {
+          "text": "La Bottega Milanese"
+        },
+        "primaryType": "coffee_shop",
+        "types": [
+          "coffee_shop",
+          "deli",
+          "cafe",
+          "food_store",
+          "store",
+          "food",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.7980016,
+          "longitude": -1.5478304999999999
+        }
+      },
+      {
+        "id": "ChIJyXZzRQBdeUgRGpBQgssym5E",
+        "displayName": {
+          "text": "Ankave Coffee & Cocktails"
+        },
+        "primaryType": "cocktail_bar",
+        "types": [
+          "cocktail_bar",
+          "wine_bar",
+          "bar",
+          "coffee_shop",
+          "cafe",
+          "food_store",
+          "store",
+          "food",
+          "point_of_interest",
+          "establishment"
+        ],
+        "location": {
+          "latitude": 53.8011481,
+          "longitude": -1.5470706
+        }
+      }
+    ]
+  }
+]

@@ -1,3 +1,5 @@
+import { categoryForGoogleTypes } from '../../lib/google-place-category.js';
+
 // marketing/roam-landing/api/places/nearby.js
 // Server-side Google Places map search proxy.
 // Uses Nearby Search for category pins and Text Search for explicit queries.
@@ -32,6 +34,56 @@ const BATH_RECALL_QUERIES = [
   'széchenyi bath',
   'spa',
 ];
+
+const PLACE_CATEGORY_CONFIG = {
+  Coffee: {
+    query: 'coffee',
+    types: ['cafe', 'coffee_shop'],
+    evidence: ['coffee', 'coffee shop', 'cafe', 'espresso'],
+  },
+  Food: {
+    query: 'food',
+    types: ['restaurant', 'brunch_restaurant', 'bakery'],
+    evidence: ['restaurant', 'food', 'brunch', 'bakery', 'meal takeaway', 'fast food', 'pizza', 'burger'],
+  },
+  Bars: {
+    query: 'bars nightlife',
+    types: ['bar', 'pub', 'night_club', 'brewery', 'cocktail_bar'],
+    evidence: ['bar', 'pub', 'nightclub', 'night club', 'brewery', 'cocktail bar', 'nightlife', 'taproom', 'beer garden', 'wine bar'],
+  },
+  Shopping: {
+    query: 'shopping',
+    types: ['shopping_mall', 'clothing_store', 'store', 'book_store', 'farmers_market', 'flea_market'],
+    evidence: ['shop', 'store', 'shopping', 'shopping mall', 'retail', 'retail market', 'boutique'],
+  },
+  Attractions: {
+    query: 'tourist attraction landmark',
+    types: ['historical_landmark', 'cultural_landmark', 'historical_place', 'monument', 'tourist_attraction'],
+    evidence: ['landmark', 'historical landmark', 'monument', 'tourist attraction', 'attraction'],
+  },
+  'Culture & Entertainment': {
+    query: 'museum theatre live music comedy',
+    types: ['museum', 'art_gallery', 'performing_arts_theater', 'concert_hall', 'comedy_club', 'live_music_venue'],
+    evidence: ['comedy', 'comedy club', 'theatre', 'theater', 'live music', 'music venue', 'museum', 'gallery', 'art gallery', 'performing arts'],
+  },
+  'Nature & Outdoors': {
+    query: 'park nature outdoors',
+    types: ['park', 'garden', 'botanical_garden', 'beach', 'hiking_area', 'national_park', 'mountain_peak', 'nature_preserve', 'state_park'],
+    evidence: ['park', 'garden', 'beach', 'trail', 'mountain', 'national park', 'nature reserve', 'hiking area'],
+  },
+  Coworking: {
+    query: 'coworking',
+    types: ['coworking_space'],
+    evidence: ['coworking', 'coworking space', 'workspace'],
+  },
+  Viewpoints: {
+    query: 'viewpoint',
+    types: ['observation_deck', 'scenic_spot'],
+    evidence: ['viewpoint', 'lookout', 'observation deck', 'scenic viewpoint', 'vista point'],
+  },
+};
+const CANONICAL_CATEGORY_KEYS = Object.keys(PLACE_CATEGORY_CONFIG);
+const CATEGORY_PRIORITY = ['Food', 'Bars', 'Coffee', 'Culture & Entertainment', 'Nature & Outdoors', 'Coworking', 'Viewpoints', 'Shopping', 'Attractions'];
 
 function firstQueryValue(value) {
   return Array.isArray(value) ? value[0] : value;
@@ -142,44 +194,68 @@ function shouldFallbackToTextSearch(response, data) {
     || message.includes('invalid');
 }
 
-function normalizeCategory(types = [], fallback = 'Food', name = '') {
-  const joined = [...types, name].join(' ').toLowerCase();
-  if (/\b(baths?|thermal[_\s-]?baths?|public[_\s-]?baths?|spa|spas|sauna|wellness|sz[eé]chenyi|szechenyi|gell[eé]rt|gellert|rudas)\b/.test(joined)) return 'Attractions';
-  if (joined.includes('cafe') || joined.includes('coffee')) return 'Coffee';
-  if (
-    joined.includes('bar')
-    || joined.includes('pub')
-    || joined.includes('wine_bar')
-    || joined.includes('night_club')
-    || joined.includes('brewery')
-    || joined.includes('brewpub')
-    || joined.includes('beer_garden')
-    || joined.includes('live_music_venue')
-  ) return 'Drinks';
-  if (joined.includes('restaurant') || joined.includes('meal_takeaway') || joined.includes('bakery') || joined.includes('food') || joined.includes('fast_food')) return 'Food';
-  if (joined.includes('cowork')) return 'Coworking';
-  if (joined.includes('hotel') || joined.includes('lodging')) return 'Stay';
-  if (joined.includes('store') || joined.includes('shopping_mall') || joined.includes('market')) return 'Shopping';
-  if (joined.includes('tourist_attraction') || joined.includes('museum') || joined.includes('art_gallery') || joined.includes('historical_landmark') || joined.includes('observation_deck') || joined.includes('landmark') || joined.includes('viewpoint')) return 'Viewpoints';
-  return fallback;
+function normalizeEvidence(value) {
+  return String(value ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[_/&-]+/g, ' ')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
-function normalizePlace(place, fallbackCategory) {
+function containsPhrase(text, phrase) {
+  const normalizedPhrase = normalizeEvidence(phrase);
+  return Boolean(normalizedPhrase) && ` ${text} `.includes(` ${normalizedPhrase} `);
+}
+
+export function categoryForProviderEvidence(values, primaryType) {
+  const specific = categoryForGoogleTypes(values, primaryType);
+  if (specific) return specific;
+  const normalizedValues = values.map(normalizeEvidence).filter(Boolean);
+  const combined = normalizedValues.join(' ');
+  if (!combined) return null;
+  for (const category of CANONICAL_CATEGORY_KEYS) {
+    if (normalizedValues.includes(normalizeEvidence(category))) return category;
+  }
+  for (const category of CATEGORY_PRIORITY) {
+    const config = PLACE_CATEGORY_CONFIG[category];
+    if ([...config.evidence, ...config.types].some((value) => containsPhrase(combined, value))) {
+      return category;
+    }
+  }
+  return null;
+}
+
+export function hasPositiveCategoryEvidence(place, requestedCategory) {
+  if (!requestedCategory) return true;
+  return categoryForProviderEvidence([
+    place.displayName?.text,
+    place.primaryType,
+    ...(Array.isArray(place.types) ? place.types : []),
+  ], place.primaryType) === requestedCategory;
+}
+
+export function normalizePlace(place, fallbackCategory = 'Food') {
   const providerPlaceId = place.id || String(place.name ?? '').replace(/^places\//, '');
   const lat = place.location?.latitude;
   const lng = place.location?.longitude;
   if (!providerPlaceId || typeof lat !== 'number' || typeof lng !== 'number') return null;
-  const googleTypes = [place.primaryType, ...(place.types ?? [])].filter(Boolean);
+  const rawTypes = Array.isArray(place.types) ? place.types.filter((type) => typeof type === 'string') : [];
+  const googleTypes = [place.primaryType, ...rawTypes].filter(Boolean);
   const displayName = place.displayName?.text || providerPlaceId;
-  const category = normalizeCategory(googleTypes, fallbackCategory, displayName);
+  const category = categoryForProviderEvidence([displayName, ...googleTypes], place.primaryType) ?? fallbackCategory;
   return {
     id: `google:${providerPlaceId}`,
     provider: 'google',
     providerPlaceId,
     name: displayName,
     category,
-    categories: [category],
+    categories: rawTypes,
     primaryCategory: category,
+    primaryType: place.primaryType ?? null,
+    types: rawTypes,
     latitude: lat,
     longitude: lng,
     lat,

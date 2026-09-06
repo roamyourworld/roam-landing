@@ -3,6 +3,8 @@
 
 /* global process */
 
+import { authenticateProviderCaller, consumeProviderBudget, requireGet } from '../../lib/provider-access.js';
+
 const GOOGLE_DETAILS_BASE_URL = 'https://places.googleapis.com/v1/places';
 const GOOGLE_PHOTO_MEDIA_BASE_URL = 'https://places.googleapis.com/v1';
 const JSON_CONTENT_TYPE = 'application/json; charset=utf-8';
@@ -38,14 +40,9 @@ async function readJsonResponse(response) {
 }
 
 export async function placePhoto(req, res) {
-  if ((req.method ?? 'GET') !== 'GET') {
-    return sendJson(res, 405, {
-      photoUri: null,
-      source: null,
-      error: 'Method not allowed',
-      reason: 'google_error',
-    });
-  }
+  if (!requireGet(req, res)) return;
+  const providerCaller = await authenticateProviderCaller(req, res);
+  if (!providerCaller) return;
 
   const apiKey = getGooglePlacesKey();
   const provider = String(firstQueryValue(req.query.provider) ?? 'google').trim();
@@ -79,6 +76,8 @@ export async function placePhoto(req, res) {
       reason: 'google_error',
     });
   }
+
+  if (!await consumeProviderBudget(res, providerCaller.userId, 'detail', 2)) return;
 
   const detailsFieldMask = 'id,displayName,formattedAddress,location,types,photos';
   const detailsUrl = `${GOOGLE_DETAILS_BASE_URL}/${encodeURIComponent(providerPlaceId)}`;

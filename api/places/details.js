@@ -5,6 +5,8 @@
 
 /* global process */
 
+import { authenticateProviderCaller, consumeProviderBudget, requireGet } from '../../lib/provider-access.js';
+
 const GOOGLE_DETAILS_BASE_URL = 'https://places.googleapis.com/v1/places';
 
 function firstQueryValue(value) {
@@ -71,6 +73,9 @@ function normalizeDetails(data) {
 }
 
 export async function placeDetails(req, res) {
+  if (!requireGet(req, res)) return;
+  const providerCaller = await authenticateProviderCaller(req, res);
+  if (!providerCaller) return;
   const apiKey = getGooglePlacesKey();
   const provider = String(firstQueryValue(req.query.provider) ?? 'google').trim();
   const providerPlaceId = normalizeProviderPlaceId(
@@ -102,6 +107,8 @@ export async function placeDetails(req, res) {
     return res.status(400).json({ place: null, error: 'Unsupported details provider for this endpoint', requestDebug });
   }
 
+  if (!await consumeProviderBudget(res, providerCaller.userId, 'detail', 1)) return;
+
   const googleUrl = `${GOOGLE_DETAILS_BASE_URL}/${encodeURIComponent(providerPlaceId)}${sessionToken ? `?sessionToken=${encodeURIComponent(sessionToken)}` : ''}`;
   const headers = {
     'X-Goog-Api-Key': apiKey,
@@ -131,7 +138,7 @@ export async function placeDetails(req, res) {
       console.warn(`[places:diag] googleErrorMessage=${String(data?.error?.message ?? 'unknown')}`);
       return res.status(response.status).json({
         place: null,
-        error: data?.error?.message || 'Google Places details request failed',
+        error: 'Place details temporarily unavailable',
         requestDebug: {
           ...requestDebug,
           googleStatus: response.status,
@@ -154,7 +161,6 @@ export async function placeDetails(req, res) {
       requestDebug: {
         ...requestDebug,
         googleUrl,
-        thrownError: { name: error?.name, message: error?.message, stack: error?.stack },
       },
     });
   }

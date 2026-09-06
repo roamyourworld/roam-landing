@@ -3,6 +3,8 @@
 
 /* global process */
 
+import { authenticateProviderCaller, consumeProviderBudget, requireGet } from '../../lib/provider-access.js';
+
 import url from 'url';
 
 // Default query parameters
@@ -27,6 +29,9 @@ function parseIntValue(value, fallback) {
 }
 
 export async function searchNearby(req, res) {
+  if (!requireGet(req, res)) return;
+  const providerCaller = await authenticateProviderCaller(req, res);
+  if (!providerCaller) return;
   const API_KEY = process.env.FOURSQUARE_API_KEY;
   if (!API_KEY) {
     return res.status(400).json({
@@ -50,7 +55,7 @@ export async function searchNearby(req, res) {
   const requestDebug = {
     origin: req.headers.origin || req.headers.referer || 'unknown',
     query: { lat, lng, radius, category, limit },
-    apiKey: { present: true, length: API_KEY.length, preview: API_KEY.slice(0, 6) + '...' },
+    apiKey: { present: true },
   };
 
   if (!lat || !lng) {
@@ -60,6 +65,8 @@ export async function searchNearby(req, res) {
       requestDebug,
     });
   }
+
+  if (!await consumeProviderBudget(res, providerCaller.userId, 'interactive', 1)) return;
 
   const params = new URLSearchParams();
   params.set('ll', `${lat},${lng}`);
@@ -80,11 +87,10 @@ export async function searchNearby(req, res) {
     });
 
     if (!resp.ok) {
-      const text = await resp.text();
       return res.status(resp.status).json({
         places: [],
-        error: `Foursquare Places API request failed: ${text}`,
-        requestDebug: { ...requestDebug, foursquareUrl: fsqUrl },
+        error: 'Place search temporarily unavailable',
+        requestDebug,
       });
     }
 
@@ -103,11 +109,11 @@ export async function searchNearby(req, res) {
     }));
 
     return res.json({ places, requestDebug });
-  } catch (err) {
+  } catch {
     return res.status(502).json({
       places: [],
       error: 'Foursquare Places API request failed',
-      requestDebug: { ...requestDebug, foursquareUrl: fsqUrl, thrownError: { name: err.name, message: err.message, stack: err.stack } },
+      requestDebug,
     });
   }
 }

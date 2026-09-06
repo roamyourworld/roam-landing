@@ -3,6 +3,8 @@
 
 /* global process */
 
+import { authenticateProviderCaller, consumeProviderBudget, requireGet } from '../lib/provider-access.js';
+
 const GOOGLE_TEXT_URL = 'https://places.googleapis.com/v1/places:searchText';
 const GOOGLE_PHOTO_MEDIA_BASE_URL = 'https://places.googleapis.com/v1';
 const DEFAULT_LIMIT = 8;
@@ -340,6 +342,9 @@ function mergeSupplements(places, supplements) {
 }
 
 export async function cityScaffold(req, res) {
+  if (!requireGet(req, res)) return;
+  const providerCaller = await authenticateProviderCaller(req, res);
+  if (!providerCaller) return;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
 
   const query = req.query ?? {};
@@ -356,9 +361,6 @@ export async function cityScaffold(req, res) {
 
   logDev(`apiKeyPresent=${Boolean(apiKey)}`);
 
-  if (req.method && req.method !== 'GET') {
-    return res.status(405).json({ ...scaffold, error: 'Method not allowed' });
-  }
 
   if (!apiKey) {
     logDev('finalCounts=landmarks:0;attractions:0;coffee:0;food:0;bars:0');
@@ -375,6 +377,8 @@ export async function cityScaffold(req, res) {
     logDev(`finalCounts=landmarks:${counts.landmarks?.length ?? 0};attractions:${counts.attractions?.length ?? 0};coffee:${counts.coffee?.length ?? 0};food:${counts.food?.length ?? 0};bars:${counts.bars?.length ?? 0}`);
     return res.status(200).json({ ...cached, source: 'cache' });
   }
+
+  if (!await consumeProviderBudget(res, providerCaller.userId, 'scaffold', 1)) return;
 
   const searches = [
     ['landmarks', `famous landmarks in ${city}`, 'Landmark'],

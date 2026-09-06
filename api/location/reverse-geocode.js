@@ -3,6 +3,8 @@
 
 /* global process */
 
+import { authenticateProviderCaller, consumeProviderBudget, requireGet } from '../../lib/provider-access.js';
+
 const GOOGLE_GEOCODE_URL = 'https://maps.googleapis.com/maps/api/geocode/json';
 const KNOWN_LOCATION_FALLBACKS = [
   { city: 'Budapest', country: 'Hungary', lat: 47.4979, lng: 19.0402, radiusKm: 55 },
@@ -69,9 +71,9 @@ function safeGoogleBodySummary(data) {
 }
 
 export async function reverseGeocode(req, res) {
-  if ((req.method ?? 'GET') !== 'GET') {
-    return res.status(405).json({ location: null, error: 'Method not allowed' });
-  }
+  if (!requireGet(req, res)) return;
+  const providerCaller = await authenticateProviderCaller(req, res);
+  if (!providerCaller) return;
 
   const lat = parseNumber(req.query.lat);
   const lng = parseNumber(req.query.lng);
@@ -89,6 +91,8 @@ export async function reverseGeocode(req, res) {
       error: coordinateFallback ? undefined : 'Missing Google geocoding key',
     });
   }
+
+  if (!await consumeProviderBudget(res, providerCaller.userId, 'detail', 1)) return;
 
   const googleUrl = new URL(GOOGLE_GEOCODE_URL);
   googleUrl.searchParams.set('latlng', `${lat},${lng}`);

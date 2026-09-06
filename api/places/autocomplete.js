@@ -5,6 +5,8 @@
 
 /* global process */
 
+import { authenticateProviderCaller, consumeProviderBudget, requireGet } from '../../lib/provider-access.js';
+
 const GOOGLE_AUTOCOMPLETE_URL = 'https://places.googleapis.com/v1/places:autocomplete';
 const MIN_QUERY_LENGTH = 3;
 
@@ -80,6 +82,9 @@ function normalizePrediction(suggestion, sessionToken) {
 }
 
 export async function autocompletePlaces(req, res) {
+  if (!requireGet(req, res)) return;
+  const providerCaller = await authenticateProviderCaller(req, res);
+  if (!providerCaller) return;
   const apiKey = getGooglePlacesKey();
   const input = String(firstQueryValue(req.query.input ?? req.query.query) ?? '').trim();
   const sessionToken = String(firstQueryValue(req.query.sessionToken) ?? '').trim();
@@ -109,6 +114,8 @@ export async function autocompletePlaces(req, res) {
       requestDebug,
     });
   }
+
+  if (!await consumeProviderBudget(res, providerCaller.userId, 'interactive', 1)) return;
 
   const body = {
     input,
@@ -145,7 +152,7 @@ export async function autocompletePlaces(req, res) {
       console.warn(`[places:diag] googleErrorMessage=${String(data?.error?.message ?? 'unknown')}`);
       return res.status(response.status).json({
         predictions: [],
-        error: data?.error?.message || 'Google Places autocomplete request failed',
+        error: 'Place autocomplete temporarily unavailable',
         requestDebug: {
           ...requestDebug,
           googleStatus: response.status,
@@ -170,7 +177,6 @@ export async function autocompletePlaces(req, res) {
       requestDebug: {
         ...requestDebug,
         googleUrl: GOOGLE_AUTOCOMPLETE_URL,
-        thrownError: { name: error?.name, message: error?.message, stack: error?.stack },
       },
     });
   }

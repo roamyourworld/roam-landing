@@ -6,6 +6,8 @@ import { categoryForGoogleTypes } from '../../lib/google-place-category.js';
 
 /* global process */
 
+import { authenticateProviderCaller, consumeProviderBudget, requireGet } from '../../lib/provider-access.js';
+
 const GOOGLE_NEARBY_URL = 'https://places.googleapis.com/v1/places:searchNearby';
 const GOOGLE_TEXT_URL = 'https://places.googleapis.com/v1/places:searchText';
 const DEFAULT_RADIUS = 4500;
@@ -310,6 +312,9 @@ function chooseDrinksResults(primaryPlaces, recalledPlaces, limit) {
 }
 
 export async function nearbyPlaces(req, res) {
+  if (!requireGet(req, res)) return;
+  const providerCaller = await authenticateProviderCaller(req, res);
+  if (!providerCaller) return;
   const apiKey = getGooglePlacesKey();
   const lat = parseNumber(req.query.lat);
   const lng = parseNumber(req.query.lng);
@@ -340,6 +345,11 @@ export async function nearbyPlaces(req, res) {
   if (lat == null || lng == null || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
     return res.status(400).json({ places: [], error: 'valid lat and lng required', requestDebug });
   }
+
+  const providerCost = endpointType === 'text'
+    ? (isBathTextQuery(query) ? 10 : 1)
+    : normalizedCategory === 'Bars' ? 6 : 2;
+  if (!await consumeProviderBudget(res, providerCaller.userId, 'interactive', providerCost)) return;
 
   const fieldMask = [
     'places.id',
@@ -479,7 +489,7 @@ export async function nearbyPlaces(req, res) {
       console.warn(`[places:diag] googleErrorMessage=${String(data?.error?.message ?? 'unknown')}`);
       return res.status(response.status).json({
         places: [],
-        error: data?.error?.message || 'Google Places map search request failed',
+        error: 'Place search temporarily unavailable',
         requestDebug: {
           ...requestDebug,
           endpoint: activeEndpoint,
@@ -569,7 +579,6 @@ export async function nearbyPlaces(req, res) {
       requestDebug: {
         ...requestDebug,
         googleUrl,
-        thrownError: { name: error?.name, message: error?.message, stack: error?.stack },
       },
     });
   }

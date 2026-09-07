@@ -5,8 +5,6 @@
 
 import { authenticateProviderCaller, consumeProviderBudget, requireGet } from '../../lib/provider-access.js';
 
-import url from 'url';
-
 // Default query parameters
 const DEFAULT_LIMIT = 12;
 const DEFAULT_RADIUS = 4500;
@@ -118,24 +116,4 @@ export async function searchNearby(req, res) {
   }
 }
 
-// Local test harness
-if (import.meta.url === url.pathToFileURL(process.argv[1]).href) {
-  const lat = process.env.TEST_LAT || '40.7128';
-  const lng = process.env.TEST_LNG || '-74.0060';
-  const radius = process.env.TEST_RADIUS || '1500';
-  const category = process.env.TEST_CATEGORY || '13000';
-  const limit = process.env.TEST_LIMIT || '5';
-
-  const req = { query: { lat, lng, radius, category, limit }, headers: {} };
-  const res = {
-    status: (code) => {
-      console.log('HTTP status:', code);
-      return res;
-    },
-    json: (obj) => {
-      console.log('POI response:', JSON.stringify(obj, null, 2));
-    },
-  };
-
-  searchNearby(req, res);
-}
+export default searchNearby;

@@ -7,6 +7,7 @@ import {
   requireGet,
 } from '../lib/provider-access.js';
 import autocompletePlaces from '../api/places/autocomplete.js';
+import placesSearch, { searchNearby } from '../api/places/search.js';
 
 /* global process */
 
@@ -14,6 +15,7 @@ process.env.SUPABASE_URL = 'https://project.invalid';
 process.env.SUPABASE_ANON_KEY = 'public-anon-test-key';
 process.env.SUPABASE_SERVICE_ROLE_KEY = 'server-service-test-key';
 process.env.GOOGLE_PLACES_API_KEY = 'provider-secret-test-key';
+process.env.FOURSQUARE_API_KEY = 'foursquare-secret-test-key';
 
 function response() {
   return {
@@ -96,6 +98,98 @@ test('route costs and all protected handlers are server-owned', () => {
     assert.match(source, /authenticateProviderCaller\(req, res\)/);
     assert.ok(source.includes(cost));
   }
+});
+
+test('places search exposes the named helper and a callable default Vercel handler', () => {
+  assert.equal(typeof searchNearby, 'function');
+  assert.equal(typeof placesSearch, 'function');
+  assert.equal(placesSearch, searchNearby);
+});
+
+test('places search rejects method, auth, and budget before Foursquare', async () => {
+  for (const mode of ['method', 'missing', 'invalid', 'limited']) {
+    let foursquareCalls = 0;
+    globalThis.fetch = async (url) => {
+      if (String(url).includes('/auth/v1/user')) {
+        if (mode === 'invalid') {
+          return new Response(JSON.stringify({ message: 'invalid token' }), {
+            status: 401,
+            headers: { 'content-type': 'application/json' },
+          });
+        }
+        return new Response(JSON.stringify({ id: '10000000-0000-0000-0000-000000000009', aud: 'authenticated' }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        });
+      }
+      if (String(url).includes('/rest/v1/rpc/consume_provider_budget')) {
+        return new Response(JSON.stringify({ allowed: false, remaining: 0, retry_after_seconds: 60 }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        });
+      }
+      foursquareCalls += 1;
+      throw new Error('Foursquare must not be called');
+    };
+    const res = response();
+    await placesSearch({
+      method: mode === 'method' ? 'POST' : 'GET',
+      headers: mode === 'missing' ? {} : {
+        authorization: 'Bearer rejected-session',
+        'x-user-id': 'caller-controlled-uuid',
+      },
+      query: { lat: '53.48', lng: '-2.24' },
+    }, res);
+    assert.equal(res.statusCode, mode === 'method' ? 405 : mode === 'limited' ? 429 : 401);
+    assert.equal(foursquareCalls, 0);
+  }
+});
+
+test('valid places search charges one server-derived unit and calls Foursquare once', async () => {
+  const userId = '10000000-0000-0000-0000-000000000010';
+  let providerCalls = 0;
+  let budgetBody = null;
+  globalThis.fetch = async (url, init = {}) => {
+    if (String(url).includes('/auth/v1/user')) {
+      return new Response(JSON.stringify({ id: userId, aud: 'authenticated' }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
+    }
+    if (String(url).includes('/rest/v1/rpc/consume_provider_budget')) {
+      budgetBody = JSON.parse(init.body);
+      return new Response(JSON.stringify({ allowed: true, remaining: 119, retry_after_seconds: 300 }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
+    }
+    providerCalls += 1;
+    assert.match(String(url), /^https:\/\/api\.foursquare\.com\/v3\/places\/search\?/);
+    assert.equal(init.headers.Authorization, 'foursquare-secret-test-key');
+    return new Response(JSON.stringify({
+      results: [{
+        fsq_id: 'fsq-test',
+        name: 'Test Café',
+        geocodes: { main: { latitude: 53.48, longitude: -2.24 } },
+        categories: [{ id: 13032, icon: null }],
+        location: { formatted_address: 'Manchester' },
+      }],
+    }), { status: 200, headers: { 'content-type': 'application/json' } });
+  };
+  const res = response();
+  await placesSearch({
+    method: 'GET',
+    headers: { authorization: 'Bearer valid-session', 'x-user-id': 'forged-user' },
+    query: { lat: '53.48', lng: '-2.24', radius: '1500', category: '13032', limit: '5' },
+  }, res);
+  assert.deepEqual(budgetBody, {
+    p_user_id: userId,
+    p_route_class: 'interactive',
+    p_cost: 1,
+  });
+  assert.equal(providerCalls, 1);
+  assert.equal(res.body.places.length, 1);
+  assert.doesNotMatch(JSON.stringify(res.body), /foursquare-secret-test-key/);
 });
 
 test('authenticated route consumes budget before its single provider call', async () => {

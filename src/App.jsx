@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import InteractiveGlobe from "./InteractiveGlobe.jsx";
 
 const ROAM_ICON_SRC = "/roam.png";
-const SUPPORT_EMAIL = "hello@roamyourworld.io";
+const SUPPORT_EMAIL = "support@roamyourworld.io";
 
 function navigateTo(path) {
   window.history.pushState({}, "", path);
@@ -201,7 +201,7 @@ function WaitlistForm() {
   );
 }
 
-function Shell({ children, darkFooter = true }) {
+function Shell({ children, darkFooter = true, showWaitlist = true }) {
   return (
     <main className="relative min-h-screen w-full overflow-hidden bg-[#F5F5F5] text-[#0D1B2A]">
       <div className="pointer-events-none absolute inset-0">
@@ -210,7 +210,7 @@ function Shell({ children, darkFooter = true }) {
       </div>
 
       <div className="relative z-10 flex min-h-screen flex-col">
-        <Nav />
+        <Nav showWaitlist={showWaitlist} />
         {children}
         <Footer dark={darkFooter} />
       </div>
@@ -218,7 +218,7 @@ function Shell({ children, darkFooter = true }) {
   );
 }
 
-function Nav() {
+function Nav({ showWaitlist = true }) {
   return (
     <nav className="flex items-center justify-between px-6 py-4 sm:px-8 lg:px-16">
       <button onClick={() => navigateTo("/")} className="flex items-center gap-3">
@@ -232,13 +232,15 @@ function Nav() {
         <button onClick={() => navigateTo("/support")} className="transition hover:text-[#0D1B2A]">Support</button>
       </div>
 
-      <button
-        type="button"
-        onClick={() => navigateTo("/waitlist")}
-        className="rounded-2xl border border-[#0D1B2A]/10 bg-white/70 px-4 py-2 text-sm font-semibold text-[#0D1B2A] shadow-sm backdrop-blur transition hover:border-[#3B82F6]/30 hover:text-[#3B82F6]"
-      >
-        Join waitlist
-      </button>
+      {showWaitlist && (
+        <button
+          type="button"
+          onClick={() => navigateTo("/waitlist")}
+          className="rounded-2xl border border-[#0D1B2A]/10 bg-white/70 px-4 py-2 text-sm font-semibold text-[#0D1B2A] shadow-sm backdrop-blur transition hover:border-[#3B82F6]/30 hover:text-[#3B82F6]"
+        >
+          Join waitlist
+        </button>
+      )}
     </nav>
   );
 }
@@ -381,7 +383,7 @@ function LegalPage({ type }) {
   const isPrivacy = type === "privacy";
 
   return (
-    <Shell darkFooter={false}>
+    <Shell darkFooter={false} showWaitlist={false}>
       <section className="flex-1 px-6 py-12 sm:px-8 lg:px-16">
         <article className="mx-auto max-w-3xl rounded-[2rem] border border-white/80 bg-white/75 p-6 shadow-xl shadow-slate-900/5 backdrop-blur sm:p-10">
           <p className="text-sm font-bold uppercase tracking-[0.2em] text-[#14B8A6]">
@@ -390,7 +392,7 @@ function LegalPage({ type }) {
           <h1 className="mt-3 text-4xl font-black tracking-[-0.035em] text-[#0D1B2A]">
             {isPrivacy ? "Privacy Policy" : "Terms of Service"}
           </h1>
-          <p className="mt-3 text-sm text-slate-500">Last updated: 14 May 2026</p>
+          <p className="mt-3 text-sm text-slate-500">Last updated: 12 September 2026</p>
 
           {isPrivacy ? <PrivacyContent /> : <TermsContent />}
         </article>
@@ -411,17 +413,25 @@ function Section({ title, children }) {
 function PrivacyContent() {
   return (
     <>
+      <Section title="Who we are">
+        <p>Roam is the service responsible for this website and the Roam mobile app. For privacy questions or data requests, contact <a className="font-semibold text-[#0D1B2A] underline" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.</p>
+      </Section>
       <Section title="Information We Collect">
         <p>We may collect:</p>
         <ul className="list-disc space-y-2 pl-6">
-          <li>Account details, including email address, display name, and username.</li>
-          <li>Profile details you choose to add.</li>
-          <li>Travel activities and content you create, including trips, routes, places, photos, captions, journals, and map interactions.</li>
-          <li>Location data where permission is granted.</li>
-          <li>Social interactions such as follows, likes, comments, and profile connections.</li>
-          <li>Device, browser, and app usage data.</li>
+          <li>Account details, including email address, username and display name.</li>
+          <li>Optional profile information you choose to add.</li>
+          <li>User-created travel content, including Journeys, Memories, routes, places, photos, captions, journals and other activity content.</li>
+          <li>Social activity such as follows, likes, comments and connections.</li>
+          <li>Location information when you grant permission, including precise or background location when you explicitly enable source features such as Arrival detection.</li>
+          <li>A device notification token when you enable push notifications.</li>
+          <li>Device, app and crash diagnostics, including information collected through Firebase Crashlytics where enabled.</li>
           <li>Support requests and communications.</li>
         </ul>
+      </Section>
+
+      <Section title="Location">
+        <p>Foreground location can support maps, nearby places, routes and other location-aware experiences. Optional background location is used only for features such as Arrival detection when you explicitly enable the relevant permission and setting. Roam does not use this permission to claim constant tracking. You can change or disable location access in Roam or iOS settings.</p>
       </Section>
 
       <Section title="How We Use Information">
@@ -429,30 +439,35 @@ function PrivacyContent() {
         <ul className="list-disc space-y-2 pl-6">
           <li>Create and manage your account.</li>
           <li>Display your profile and content.</li>
-          <li>Operate feeds, trips, maps, and community features.</li>
-          <li>Personalise feeds, maps, recommendations, and discovery features.</li>
+          <li>Operate Journeys, Memories, Feed, Discover, maps and community features.</li>
+          <li>Provide relevant location-aware experiences and optional Arrival functionality.</li>
+          <li>Deliver notifications when you enable them.</li>
+          <li>Personalise relevant product experiences.</li>
           <li>Enable social interactions and community features.</li>
-          <li>Improve product performance and reliability.</li>
-          <li>Prevent abuse, spam, fraud, or misuse.</li>
+          <li>Improve reliability, diagnose crashes and protect against abuse, fraud and misuse.</li>
           <li>Communicate important service updates.</li>
         </ul>
       </Section>
 
-      <Section title="Sharing of Information">
-        <p>We do not sell personal data. We may share data with:</p>
+      <Section title="Sharing and service providers">
+        <p>We do not sell personal data. We may provide necessary information to service providers acting on our behalf, including Supabase for hosting, database and authentication; Vercel for application hosting and infrastructure; Mapbox and Google-backed places or map services where used for maps and place search; Firebase Crashlytics for crash diagnostics; and Apple/APNs for push delivery.</p>
         <ul className="list-disc space-y-2 pl-6">
-          <li>Infrastructure providers, including hosting, analytics, and authentication providers.</li>
           <li>Legal authorities where required by law.</li>
-          <li>Other users based on your privacy settings.</li>
+          <li>Other users according to the visibility and sharing controls available in the product.</li>
         </ul>
+        <p>These providers may process information internationally and we use appropriate safeguards where required.</p>
+      </Section>
+
+      <Section title="Tracking">
+        <p>Roam does not sell personal data or use it for cross-app advertising tracking. Roam does not use IDFA-based advertising profiles.</p>
       </Section>
 
       <Section title="Privacy Controls">
-        <p>You may control visibility of content such as public, followers or approved users, and private. You are responsible for what you choose to publish.</p>
+        <p>You can use the visibility and profile controls available in Roam and are responsible for what you choose to publish or share with other users.</p>
       </Section>
 
-      <Section title="Data Retention">
-        <p>We retain data while your account is active or where needed for legal, fraud prevention, or operational reasons.</p>
+      <Section title="Retention and deletion">
+        <p>We generally keep information while your account is active and as needed to provide Roam. You can delete your account from within Roam Settings. The established deletion flow removes the account and associated user data and content, subject to limited retention where legally, fraud-prevention, security, backup or operationally required.</p>
       </Section>
 
       <Section title="Security">
@@ -466,8 +481,9 @@ function PrivacyContent() {
           <li>Correction of inaccurate data.</li>
           <li>Deletion of your account or data.</li>
           <li>Export of certain data.</li>
+          <li>Restriction of processing, objection or withdrawal of consent where applicable.</li>
         </ul>
-        <p>Email <a className="font-semibold text-[#0D1B2A] underline" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.</p>
+        <p>Rights vary by jurisdiction. UK and EEA users may also complain to their applicable data-protection regulator. Email <a className="font-semibold text-[#0D1B2A] underline" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> for requests.</p>
       </Section>
 
       <Section title="Children">
@@ -487,33 +503,51 @@ function TermsContent() {
     <>
       <Section title="Overview">
         <p>
-          These terms govern your use of Roam, including the website, beta access, and related services. By using Roam, you agree to use the service responsibly and lawfully.
+          These Terms govern your use of the Roam mobile app, website and related services. By using Roam, you agree to use the service responsibly and lawfully.
         </p>
       </Section>
-      <Section title="Beta status">
+      <Section title="Eligibility and accounts">
         <p>
-          Roam is currently in early development. Features may change, break, or be removed as the product evolves toward public release.
+          You must meet the minimum age required to use Roam in your location. Keep your account information accurate, protect your sign-in details and tell us if you suspect unauthorised use of your account.
         </p>
       </Section>
       <Section title="User content">
         <p>
-          You are responsible for the content you add to Roam, including photos, profile information, travel memories, and location-based posts. Do not upload content you do not have the right to use.
+          You retain ownership of the photos, Memories, Journeys, routes, profile information and other content you submit. You grant Roam a limited licence to host, store, technically reproduce, display and distribute that content within the service according to your visibility and sharing choices, and to process it only as needed to operate and improve Roam. You must have the rights needed to upload what you submit.
         </p>
       </Section>
-      <Section title="Acceptable use">
+      <Section title="Community and acceptable use">
         <p>
-          Do not misuse Roam, interfere with the service, attempt unauthorised access, scrape the platform, harass users, or post unlawful, harmful, or misleading content.
+          Do not post unlawful, harmful, abusive, harassing, infringing, deceptive or objectionable content; impersonate others; send spam; scrape or attack the service; or attempt unauthorised access. Roam may use its reporting and blocking tools and may moderate, restrict visibility, remove content or suspend or terminate accounts where reasonably necessary for safety, legal compliance or enforcement.
         </p>
+      </Section>
+      <Section title="Travel and location information">
+        <p>Roam may contain maps, places, routes, community recommendations and user-generated travel information. This information may be incomplete, outdated or inaccurate. Roam is not an emergency, navigation or safety service; use reasonable judgement and remain responsible for your travel decisions.</p>
+      </Section>
+      <Section title="Third-party services">
+        <p>Roam uses or links to third-party services, including infrastructure, maps, place search and external destinations. Those services may have their own terms and privacy policies.</p>
       </Section>
       <Section title="Availability">
         <p>
-          Roam is provided on an early-access basis. We aim to keep the service available, but we do not guarantee uninterrupted access during development.
+          Features may evolve and availability is not guaranteed to be uninterrupted. Maintenance, network conditions or external providers may cause disruption.
         </p>
+      </Section>
+      <Section title="Account deletion and termination">
+        <p>You can delete your account using the in-app Settings controls. Roam may suspend or terminate access for serious or repeated violations, security risks or legal requirements.</p>
+      </Section>
+      <Section title="Intellectual property">
+        <p>Roam branding, software and interface are owned by Roam or its licensors. These Terms do not transfer Roam intellectual property to you. Your content remains governed by the User content section.</p>
+      </Section>
+      <Section title="Disclaimers and liability">
+        <p>Roam is provided with reasonable care, but we cannot promise that every feature or item of information will always be available, accurate or suitable for your circumstances. Nothing in these Terms excludes or limits liability where it would be unlawful to do so.</p>
       </Section>
       <Section title="Contact">
         <p>
-          For terms or account questions, email <a className="font-semibold text-[#0D1B2A] underline" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
+          For terms, account or privacy questions, email <a className="font-semibold text-[#0D1B2A] underline" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
         </p>
+      </Section>
+      <Section title="Changes">
+        <p>We may update these Terms as Roam changes. Where appropriate, we will communicate material changes through the service or by email.</p>
       </Section>
     </>
   );
@@ -521,7 +555,7 @@ function TermsContent() {
 
 function SupportPage() {
   return (
-    <Shell darkFooter={false}>
+    <Shell darkFooter={false} showWaitlist={false}>
       <section className="flex flex-1 items-center px-6 py-16 sm:px-8 lg:px-16">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
@@ -535,7 +569,7 @@ function SupportPage() {
             </div>
             <h1 className="mt-6 text-4xl font-black tracking-[-0.035em] text-[#0D1B2A]">Support</h1>
             <p className="mt-4 text-lg leading-8 text-slate-600">
-              Need help with Roam? Email us and we’ll get back to you as soon as possible.
+              Need help with Roam? We’re happy to help with account, privacy, travel-content or app issues.
             </p>
             <a
               href={`mailto:${SUPPORT_EMAIL}`}
@@ -548,9 +582,9 @@ function SupportPage() {
           <div className="rounded-[2rem] border border-white/80 bg-white/55 p-6 shadow-xl shadow-slate-900/5 backdrop-blur sm:p-10">
             <h2 className="text-2xl font-black tracking-tight text-[#0D1B2A]">What to include</h2>
             <div className="mt-5 space-y-4 text-base leading-7 text-slate-600">
-              <p>For account, privacy, data, or beta access questions, include the email address connected to your Roam account.</p>
-              <p>For bug reports, include your device, browser, screenshots where useful, and what you were trying to do.</p>
-              <p>For TestFlight issues, include the Apple ID email used for beta access.</p>
+              <p>For account, privacy or data questions, include the email address connected to your Roam account.</p>
+              <p>For bug reports, include your device or model, iOS version where relevant, what you were trying to do and a screenshot where useful.</p>
+              <p>Feedback, ideas and bug reports are welcome. Account deletion is available within Roam Settings, and privacy requests can also be sent to our support address.</p>
             </div>
           </div>
         </motion.div>

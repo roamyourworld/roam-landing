@@ -48,11 +48,12 @@ export async function searchNearby(req, res) {
   const lng = parseFloatValue(req.query.lng);
   const radius = parseIntValue(req.query.radius, DEFAULT_RADIUS);
   const category = firstQueryValue(req.query.category);
+  const query = firstQueryValue(req.query.query)?.trim() || '';
   const limit = parseIntValue(req.query.limit, DEFAULT_LIMIT);
 
   const requestDebug = {
     origin: req.headers.origin || req.headers.referer || 'unknown',
-    query: { lat, lng, radius, category, limit },
+    query: { lat, lng, radius, category, query, limit },
     apiKey: { present: true },
   };
 
@@ -70,8 +71,9 @@ export async function searchNearby(req, res) {
   params.set('ll', `${lat},${lng}`);
   params.set('radius', radius);
   params.set('limit', limit);
-  if (category) params.set('categories', category);
+  if (category && !query) params.set('categories', category);
   params.set('sort', 'DISTANCE');
+  if (query) params.set('query', query);
 
   const fsqUrl = `https://api.foursquare.com/v3/places/search?${params.toString()}`;
 

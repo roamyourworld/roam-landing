@@ -172,7 +172,57 @@ async function lookupPlaceByProvider(supabase, provider, providerPlaceId) {
   return data ? normalizePlaceRow(data) : null;
 }
 
-async function upsertNormalizedPlace(supabase, place) {
+async function resolveProviderPlace(provider, providerPlaceId) {
+  if (provider === 'google') {
+    const apiKey = process.env.GOOGLE_PLACES_API_KEY || process.env.GOOGLE_MAPS_API_KEY;
+    if (!apiKey) return null;
+    const response = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(providerPlaceId)}`, {
+      headers: { 'X-Goog-Api-Key': apiKey, 'X-Goog-FieldMask': 'id,displayName,formattedAddress,addressComponents,location,types,primaryType,rating,photos' },
+    });
+    if (!response.ok) return null;
+    const data = await response.json();
+    if (data.id !== providerPlaceId) return null;
+    const components = Array.isArray(data.addressComponents) ? data.addressComponents : [];
+    const component = (type) => components.find((item) => Array.isArray(item.types) && item.types.includes(type))?.longText ?? null;
+    const lat = typeof data.location?.latitude === 'number' ? data.location.latitude : null;
+    const lng = typeof data.location?.longitude === 'number' ? data.location.longitude : null;
+    return {
+      provider: 'google', providerPlaceId, name: data.displayName?.text ?? providerPlaceId,
+      formattedAddress: data.formattedAddress ?? null,
+      address: { formattedAddress: data.formattedAddress ?? null, city: component('locality'), region: component('administrative_area_level_1'), country: component('country'), postalCode: component('postal_code') },
+      coordinates: lat != null && lng != null ? { lat, lng } : null,
+      categories: Array.isArray(data.types) ? data.types : [],
+      primaryCategory: typeof data.primaryType === 'string' ? data.primaryType : null,
+      photoUrl: Array.isArray(data.photos) ? data.photos[0]?.name ?? null : null,
+      rating: typeof data.rating === 'number' ? data.rating : null,
+      sourcePayload: data,
+    };
+  }
+  if (provider === 'foursquare') {
+    const apiKey = process.env.FOURSQUARE_API_KEY;
+    if (!apiKey) return null;
+    const response = await fetch(`https://api.foursquare.com/v3/places/${encodeURIComponent(providerPlaceId)}`, {
+      headers: { Authorization: apiKey, Accept: 'application/json' },
+    });
+    if (!response.ok) return null;
+    const data = await response.json();
+    if (data.fsq_id !== providerPlaceId) return null;
+    const lat = typeof data.geocodes?.main?.latitude === 'number' ? data.geocodes.main.latitude : null;
+    const lng = typeof data.geocodes?.main?.longitude === 'number' ? data.geocodes.main.longitude : null;
+    return {
+      provider: 'foursquare', providerPlaceId, name: typeof data.name === 'string' ? data.name : providerPlaceId,
+      formattedAddress: data.location?.formatted_address ?? null,
+      address: { formattedAddress: data.location?.formatted_address ?? null, city: data.location?.locality ?? null, region: data.location?.region ?? null, country: data.location?.country ?? null, postalCode: data.location?.postcode ?? null },
+      coordinates: lat != null && lng != null ? { lat, lng } : null,
+      categories: Array.isArray(data.categories) ? data.categories.map((item) => item.name).filter(Boolean) : [],
+      primaryCategory: data.categories?.[0]?.name ?? null,
+      photoUrl: null, rating: typeof data.rating === 'number' ? data.rating : null, sourcePayload: data,
+    };
+  }
+  return null;
+}
+
+async function upsertNormalizedPlace(supabase, place, options = {}) {
   const provider = normalizeProvider(place.provider);
   const name = cleanString(place.name);
   if (!provider || !name) throw new Error('Invalid place');
@@ -201,6 +251,7 @@ async function upsertNormalizedPlace(supabase, place) {
   if (providerPlaceId) {
     const existing = await lookupPlaceByProvider(supabase, provider, providerPlaceId);
     if (existing) {
+      if (!options.trustedProviderData && (provider === 'google' || provider === 'foursquare')) return existing;
       const { data, error } = await supabase
         .from('places')
         .update(payload)
@@ -209,6 +260,11 @@ async function upsertNormalizedPlace(supabase, place) {
         .single();
       if (error) throw error;
       return normalizePlaceRow(data);
+    }
+    if (!options.trustedProviderData && (provider === 'google' || provider === 'foursquare')) {
+      const resolved = await resolveProviderPlace(provider, providerPlaceId);
+      if (!resolved) throw new Error('Provider place could not be verified');
+      return upsertNormalizedPlace(supabase, resolved, { trustedProviderData: true });
     }
   }
 
